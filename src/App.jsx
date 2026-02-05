@@ -44,10 +44,10 @@ function App() {
       setHoveredNote(newNote);
     } else {
       const newNote = { ...pos };
-      const hoveredNote = { ...pos, isRemovable: true };
-      fretboardRef.current?.addDots([newNote, hoveredNote]);
+      const newHoveredNote = { ...pos, isRemovable: true };
+      fretboardRef.current?.addDots([newNote, newHoveredNote]);
       setPlacedNotes((prev) => [...prev, newNote]);
-      setHoveredNote(hoveredNote);
+      setHoveredNote(newHoveredNote);
     }
   };
 

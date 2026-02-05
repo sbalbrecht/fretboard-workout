@@ -81,7 +81,7 @@ export const Fretboard = forwardRef(
       return () => {
         fretboard.removeEventListeners();
       };
-    }, [options, onClick, onMouseMove, renderDots]);
+    }, [options, onClick, onMouseMove, onMouseLeave, renderDots]);
 
     useEffect(() => {
       renderDots();
