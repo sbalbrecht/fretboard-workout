@@ -1,10 +1,7 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
-import { getNoteAtFret } from "../utils/music";
-
-function getRandomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+import ExerciseLayout from "../components/ExerciseLayout";
+import { getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
 
 function generateExercise() {
   const fret = getRandomInt(1, 12);
@@ -38,8 +35,6 @@ export default function FretNoteExercise() {
   const [hoveredNote, setHoveredNote] = useState(null);
 
   const { fret, noteName, correctPositions } = exercise;
-
-  const equalsNote = (p, q) => p?.fret === q?.fret && p?.string === q?.string;
 
   const highlightAreas = useMemo(
     () => [[{ string: 1, fret }, { string: 6, fret }]],
@@ -169,22 +164,6 @@ export default function FretNoteExercise() {
     () => ({
       fretCount,
       showFretNumbers: true,
-      dotFill: ({ isPreview, isRemovable, isCorrect, isWrong, isMissed }) => {
-        if (isCorrect) return "limegreen";
-        if (isWrong) return "tomato";
-        if (isMissed) return "orange";
-        if (isPreview) return "lightgreen";
-        if (isRemovable) return "red";
-        return "DeepSkyBlue";
-      },
-      dotStrokeColor: ({ isPreview, isRemovable, isCorrect, isWrong, isMissed }) => {
-        if (isCorrect) return "green";
-        if (isWrong) return "darkred";
-        if (isMissed) return "OrangeRed";
-        if (isPreview) return "green";
-        if (isRemovable) return "darkred";
-        return "RoyalBlue";
-      },
       dotText: (dot) => dot.text || "",
       dotTextSize: 12,
       width: 960,
@@ -193,12 +172,22 @@ export default function FretNoteExercise() {
   );
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
-      <h1>Find notes on a fret</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>
-        Find all <strong>{noteName}</strong> notes on fret {fret}
-      </p>
-
+    <ExerciseLayout
+      title="Find notes on a fret"
+      prompt={<>Find all <strong>{noteName}</strong> notes on fret {fret}</>}
+      feedback={feedbackMessage}
+      controls={
+        <>
+          <button onClick={handleClear} disabled={submitted}>
+            Clear
+          </button>
+          <button onClick={handleSubmit} disabled={submitted}>
+            Submit
+          </button>
+          <button onClick={handleNew}>New</button>
+        </>
+      }
+    >
       <Fretboard
         ref={fretboardRef}
         options={fretboardOptions}
@@ -208,30 +197,6 @@ export default function FretNoteExercise() {
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
       />
-
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-        }}
-      >
-        <button onClick={handleClear} disabled={submitted}>
-          Clear
-        </button>
-        <button onClick={handleSubmit} disabled={submitted}>
-          Submit
-        </button>
-        <button onClick={handleNew}>New</button>
-      </div>
-
-      {feedbackMessage && (
-        <p style={{ marginTop: "12px", fontSize: "1.1em", fontWeight: "bold" }}>
-          {feedbackMessage}
-        </p>
-      )}
-    </div>
+    </ExerciseLayout>
   );
 }

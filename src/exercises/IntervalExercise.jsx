@@ -1,15 +1,15 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
+import ExerciseLayout from "../components/ExerciseLayout";
+import FretRangeControl from "../components/FretRangeControl";
 import {
   INTERVALS,
   getNoteAtFret,
   getIntervalNote,
   findNotePositions,
+  getRandomInt,
+  equalsNote,
 } from "../utils/music";
-
-function getRandomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
 
 const INTERVAL_KEYS = Object.keys(INTERVALS);
 
@@ -73,8 +73,6 @@ export default function IntervalExercise() {
       (p) => !(p.string === rootPosition.string && p.fret === rootPosition.fret)
     );
   }, [target, rootPosition, fretCount]);
-
-  const equalsNote = (p, q) => p?.fret === q?.fret && p?.string === q?.string;
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -217,24 +215,6 @@ export default function IntervalExercise() {
     () => ({
       fretCount,
       showFretNumbers: true,
-      dotFill: ({ isPreview, isRemovable, isPermanent, isRevealed, isCorrect, isWrong, isMissed }) => {
-        if (isPermanent) return isRevealed ? "white" : "#222";
-        if (isCorrect) return "limegreen";
-        if (isWrong) return "tomato";
-        if (isMissed) return "orange";
-        if (isPreview) return "lightgreen";
-        if (isRemovable) return "red";
-        return "DeepSkyBlue";
-      },
-      dotStrokeColor: ({ isPreview, isRemovable, isPermanent, isCorrect, isWrong, isMissed }) => {
-        if (isPermanent) return "#222";
-        if (isCorrect) return "green";
-        if (isWrong) return "darkred";
-        if (isMissed) return "OrangeRed";
-        if (isPreview) return "green";
-        if (isRemovable) return "darkred";
-        return "RoyalBlue";
-      },
       dotText: (dot) => dot.text || "",
       dotTextSize: 12,
       width: 960,
@@ -245,10 +225,29 @@ export default function IntervalExercise() {
   const intervalName = INTERVALS[intervalKey].name;
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
-      <h1>Identify interval notes</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>Find the <span style={{ fontWeight: 'bold' }}>{direction} {intervalName}</span></p>
-
+    <ExerciseLayout
+      title="Identify interval notes"
+      prompt={<>Find the <strong>{direction} {intervalName}</strong></>}
+      feedback={feedbackMessage}
+      controls={
+        <>
+          <FretRangeControl
+            min={fretMin}
+            max={fretMax}
+            fretCount={fretCount}
+            onMinChange={setFretMin}
+            onMaxChange={setFretMax}
+          />
+          <button onClick={handleClear} disabled={submitted}>
+            Clear
+          </button>
+          <button onClick={handleSubmit} disabled={submitted}>
+            Submit
+          </button>
+          <button onClick={handleNew}>New</button>
+        </>
+      }
+    >
       <Fretboard
         ref={fretboardRef}
         options={fretboardOptions}
@@ -257,51 +256,6 @@ export default function IntervalExercise() {
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
       />
-
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-        }}
-      >
-        <label>
-          Fret range:{" "}
-          <input
-            type="number"
-            min={0}
-            max={fretMax}
-            value={fretMin}
-            onChange={(e) => setFretMin(Number(e.target.value))}
-            style={{ width: "50px" }}
-          />{" "}
-          to{" "}
-          <input
-            type="number"
-            min={fretMin}
-            max={fretCount}
-            value={fretMax}
-            onChange={(e) => setFretMax(Number(e.target.value))}
-            style={{ width: "50px" }}
-          />
-        </label>
-
-        <button onClick={handleClear} disabled={submitted}>
-          Clear
-        </button>
-        <button onClick={handleSubmit} disabled={submitted}>
-          Submit
-        </button>
-        <button onClick={handleNew}>New</button>
-      </div>
-
-      {feedbackMessage && (
-        <p style={{ marginTop: "12px", fontSize: "1.1em", fontWeight: "bold" }}>
-          {feedbackMessage}
-        </p>
-      )}
-    </div>
+    </ExerciseLayout>
   );
 }

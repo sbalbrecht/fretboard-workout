@@ -10,6 +10,26 @@ import {
   GUITAR_TUNINGS,
 } from "@moonwave99/fretboard.js";
 
+function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
+  if (isCorrect) return "limegreen";
+  if (isWrong) return "tomato";
+  if (isMissed) return "orange";
+  if (isPermanent) return isRevealed ? "white" : "#222";
+  if (isPreview) return "lightgreen";
+  if (isRemovable) return "red";
+  return "DeepSkyBlue";
+}
+
+function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+  if (isCorrect) return "green";
+  if (isWrong) return "darkred";
+  if (isMissed) return "OrangeRed";
+  if (isPermanent) return "#222";
+  if (isPreview) return "green";
+  if (isRemovable) return "darkred";
+  return "RoyalBlue";
+}
+
 export const Fretboard = forwardRef(
   ({ options = {}, permanentNotes = [], highlightAreas, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const containerRef = useRef(null);
@@ -33,8 +53,8 @@ export const Fretboard = forwardRef(
         crop = false,
         showFretNumbers = true,
         dotSize,
-        dotFill = '#222',
-        dotStrokeColor = '#222',
+        dotFill = defaultDotFill,
+        dotStrokeColor = defaultDotStrokeColor,
         dotStrokeWidth,
         dotText,
         dotTextSize,

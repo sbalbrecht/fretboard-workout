@@ -1,10 +1,8 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
-import { NOTES, getNoteAtFret } from "../utils/music";
-
-function getRandomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+import ExerciseLayout from "../components/ExerciseLayout";
+import FretRangeControl from "../components/FretRangeControl";
+import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -71,8 +69,6 @@ export default function PlaceStepExercise() {
   const [hoveredNote, setHoveredNote] = useState(null);
 
   const { startPosition, targetString, targetFret, targetNoteName, stepName, direction, stringLabel } = exercise;
-
-  const equalsNote = (p, q) => p?.fret === q?.fret && p?.string === q?.string;
 
   const permanentNotes = useMemo(() => {
     const startDot = {
@@ -220,24 +216,6 @@ export default function PlaceStepExercise() {
     () => ({
       fretCount,
       showFretNumbers: true,
-      dotFill: ({ isPermanent, isRevealed, isPreview, isRemovable, isCorrect, isWrong, isMissed }) => {
-        if (isPermanent) return isRevealed ? "white" : "#222";
-        if (isCorrect) return "limegreen";
-        if (isWrong) return "tomato";
-        if (isMissed) return "orange";
-        if (isPreview) return "lightgreen";
-        if (isRemovable) return "red";
-        return "DeepSkyBlue";
-      },
-      dotStrokeColor: ({ isPermanent, isPreview, isRemovable, isCorrect, isWrong, isMissed }) => {
-        if (isPermanent) return "#222";
-        if (isCorrect) return "green";
-        if (isWrong) return "darkred";
-        if (isMissed) return "OrangeRed";
-        if (isPreview) return "green";
-        if (isRemovable) return "darkred";
-        return "RoyalBlue";
-      },
       dotText: (dot) => dot.text || "",
       dotTextSize: 12,
       width: 960,
@@ -280,12 +258,29 @@ export default function PlaceStepExercise() {
   };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
-      <h1>Place whole and half steps</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>
-        Place a <strong>{stepName}</strong> step <strong>{direction}</strong> on <strong>{stringLabel}</strong>
-      </p>
-
+    <ExerciseLayout
+      title="Place whole and half steps"
+      prompt={<>Place a <strong>{stepName}</strong> step <strong>{direction}</strong> on <strong>{stringLabel}</strong></>}
+      feedback={feedbackMessage}
+      controls={
+        <>
+          <FretRangeControl
+            min={fretMin}
+            max={fretMax}
+            fretCount={fretCount}
+            onMinChange={setFretMin}
+            onMaxChange={setFretMax}
+          />
+          <button onClick={handleClear} disabled={submitted}>
+            Clear
+          </button>
+          <button onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>
+            Submit
+          </button>
+          <button onClick={handleNew}>New</button>
+        </>
+      }
+    >
       <Fretboard
         ref={fretboardRef}
         options={fretboardOptions}
@@ -316,51 +311,6 @@ export default function PlaceStepExercise() {
           </button>
         ))}
       </div>
-
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-        }}
-      >
-        <label>
-          Fret range:{" "}
-          <input
-            type="number"
-            min={1}
-            max={fretMax}
-            value={fretMin}
-            onChange={(e) => setFretMin(Number(e.target.value))}
-            style={{ width: "50px" }}
-          />{" "}
-          to{" "}
-          <input
-            type="number"
-            min={fretMin}
-            max={fretCount}
-            value={fretMax}
-            onChange={(e) => setFretMax(Number(e.target.value))}
-            style={{ width: "50px" }}
-          />
-        </label>
-
-        <button onClick={handleClear} disabled={submitted}>
-          Clear
-        </button>
-        <button onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>
-          Submit
-        </button>
-        <button onClick={handleNew}>New</button>
-      </div>
-
-      {feedbackMessage && (
-        <p style={{ marginTop: "12px", fontSize: "1.1em", fontWeight: "bold" }}>
-          {feedbackMessage}
-        </p>
-      )}
-    </div>
+    </ExerciseLayout>
   );
 }

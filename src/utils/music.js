@@ -66,6 +66,14 @@ export function getIntervalNote(rootNote, rootOctave, intervalKey, direction) {
   };
 }
 
+export function getRandomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export function equalsNote(p, q) {
+  return p?.fret === q?.fret && p?.string === q?.string;
+}
+
 export function findNotePositions(note, octave, minFret, maxFret) {
   const positions = [];
   for (let string = 1; string <= 6; string++) {

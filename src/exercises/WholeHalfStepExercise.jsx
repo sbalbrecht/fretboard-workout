@@ -1,10 +1,8 @@
 import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
-import { NOTES, getNoteAtFret } from "../utils/music";
-
-function getRandomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+import ExerciseLayout from "../components/ExerciseLayout";
+import FretRangeControl from "../components/FretRangeControl";
+import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -104,18 +102,6 @@ export default function StepExercise() {
     () => ({
       fretCount,
       showFretNumbers: true,
-      dotFill: ({ isPermanent, isRevealed, isCorrect, isWrong }) => {
-        if (isPermanent && !isRevealed) return "#222";
-        if (isCorrect) return "limegreen";
-        if (isWrong) return "tomato";
-        return "#222";
-      },
-      dotStrokeColor: ({ isPermanent, isRevealed, isCorrect, isWrong }) => {
-        if (isPermanent && !isRevealed) return "#222";
-        if (isCorrect) return "green";
-        if (isWrong) return "darkred";
-        return "#222";
-      },
       dotText: (dot) => dot.text || "",
       dotTextSize: 12,
       width: 960,
@@ -141,58 +127,30 @@ export default function StepExercise() {
     : null;
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
-      <h1>Identify whole and half steps</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>
-        Is this a <span style={{ fontWeight: 'bold' }}>Whole</span> step or a <span style={{ fontWeight: 'bold' }}>half</span> step?
-      </p>
-
-      <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
-
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-        }}
-      >
-        <label>
-          Fret range:{" "}
-          <input
-            type="number"
-            min={0}
-            max={fretMax}
-            value={fretMin}
-            onChange={(e) => setFretMin(Number(e.target.value))}
-            style={{ width: "50px" }}
-          />{" "}
-          to{" "}
-          <input
-            type="number"
+    <ExerciseLayout
+      title="Identify whole and half steps"
+      prompt={<>Is this a <strong>Whole</strong> step or a <strong>half</strong> step?</>}
+      feedback={feedbackMessage}
+      controls={
+        <>
+          <FretRangeControl
             min={fretMin}
-            max={fretCount}
-            value={fretMax}
-            onChange={(e) => setFretMax(Number(e.target.value))}
-            style={{ width: "50px" }}
+            max={fretMax}
+            fretCount={fretCount}
+            onMinChange={setFretMin}
+            onMaxChange={setFretMax}
           />
-        </label>
-
-        <button onClick={() => handleAnswer("whole")} disabled={submitted}>
-          W
-        </button>
-        <button onClick={() => handleAnswer("half")} disabled={submitted}>
-          h
-        </button>
-        <button onClick={handleNew}>New</button>
-      </div>
-
-      {feedbackMessage && (
-        <p style={{ marginTop: "12px", fontSize: "1.1em", fontWeight: "bold" }}>
-          {feedbackMessage}
-        </p>
-      )}
-    </div>
+          <button onClick={() => handleAnswer("whole")} disabled={submitted}>
+            W
+          </button>
+          <button onClick={() => handleAnswer("half")} disabled={submitted}>
+            h
+          </button>
+          <button onClick={handleNew}>New</button>
+        </>
+      }
+    >
+      <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
+    </ExerciseLayout>
   );
 }
