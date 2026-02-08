@@ -60,7 +60,7 @@ export default function PlaceStepExercise() {
   const fretCount = 16;
   const fretboardRef = useRef(null);
 
-  const [fretMin, setFretMin] = useState(1);
+  const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
   const [exercise, setExercise] = useState(() => generateExercise(1, 12, fretCount));
   const [placedNote, setPlacedNote] = useState(null);
@@ -262,15 +262,17 @@ export default function PlaceStepExercise() {
       title="Place whole and half steps"
       prompt={<>Place a <strong>{stepName}</strong> step <strong>{direction}</strong> on <strong>{stringLabel}</strong></>}
       feedback={feedbackMessage}
+      settings={
+        <FretRangeControl
+          min={fretMin}
+          max={fretMax}
+          fretCount={fretCount}
+          onMinChange={setFretMin}
+          onMaxChange={setFretMax}
+        />
+      }
       controls={
         <>
-          <FretRangeControl
-            min={fretMin}
-            max={fretMax}
-            fretCount={fretCount}
-            onMinChange={setFretMin}
-            onMaxChange={setFretMax}
-          />
           <button onClick={handleClear} disabled={submitted}>
             Clear
           </button>

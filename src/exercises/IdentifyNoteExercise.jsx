@@ -14,7 +14,7 @@ function generateExercise(fretMin, fretMax) {
 export default function IdentifyNoteExercise() {
   const fretCount = 16;
 
-  const [fretMin, setFretMin] = useState(1);
+  const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
   const [exercise, setExercise] = useState(() => generateExercise(1, 12));
   const [selectedNote, setSelectedNote] = useState(null);
@@ -102,15 +102,17 @@ export default function IdentifyNoteExercise() {
       title="Identify the note"
       prompt={<>What note is on <strong>string {string}</strong>, <strong>fret {fret}</strong>?</>}
       feedback={feedbackMessage}
+      settings={
+        <FretRangeControl
+          min={fretMin}
+          max={fretMax}
+          fretCount={fretCount}
+          onMinChange={setFretMin}
+          onMaxChange={setFretMax}
+        />
+      }
       controls={
         <>
-          <FretRangeControl
-            min={fretMin}
-            max={fretMax}
-            fretCount={fretCount}
-            onMinChange={setFretMin}
-            onMaxChange={setFretMax}
-          />
           <button onClick={handleSubmit} disabled={submitted || !selectedNote}>
             Submit
           </button>

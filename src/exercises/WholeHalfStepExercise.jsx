@@ -55,7 +55,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 export default function StepExercise() {
   const fretCount = 16;
 
-  const [fretMin, setFretMin] = useState(3);
+  const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
   const [exercise, setExercise] = useState(() => generateExercise(3, 12, fretCount));
   const [submitted, setSubmitted] = useState(false);
@@ -131,21 +131,19 @@ export default function StepExercise() {
       title="Identify whole and half steps"
       prompt={<>Is this a <strong>Whole</strong> step or a <strong>half</strong> step?</>}
       feedback={feedbackMessage}
+      settings={
+        <FretRangeControl
+          min={fretMin}
+          max={fretMax}
+          fretCount={fretCount}
+          onMinChange={setFretMin}
+          onMaxChange={setFretMax}
+        />
+      }
       controls={
         <>
-          <FretRangeControl
-            min={fretMin}
-            max={fretMax}
-            fretCount={fretCount}
-            onMinChange={setFretMin}
-            onMaxChange={setFretMax}
-          />
-          <button onClick={() => handleAnswer("whole")} disabled={submitted}>
-            W
-          </button>
-          <button onClick={() => handleAnswer("half")} disabled={submitted}>
-            h
-          </button>
+          <button onClick={() => handleAnswer("whole")} disabled={submitted}>Whole</button>
+          <button onClick={() => handleAnswer("half")} disabled={submitted}>half</button>
           <button onClick={handleNew}>New</button>
         </>
       }

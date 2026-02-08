@@ -45,7 +45,7 @@ export default function IntervalExercise() {
   const fretboardRef = useRef(null);
   const fretCount = 16;
 
-  const [fretMin, setFretMin] = useState(3);
+  const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
   const [exercise, setExercise] = useState(() => generateExercise(3, 12, fretCount));
   const [placedNotes, setPlacedNotes] = useState([]);
@@ -229,15 +229,17 @@ export default function IntervalExercise() {
       title="Identify interval notes"
       prompt={<>Find the <strong>{direction} {intervalName}</strong></>}
       feedback={feedbackMessage}
+      settings={
+        <FretRangeControl
+          min={fretMin}
+          max={fretMax}
+          fretCount={fretCount}
+          onMinChange={setFretMin}
+          onMaxChange={setFretMax}
+        />
+      }
       controls={
         <>
-          <FretRangeControl
-            min={fretMin}
-            max={fretMax}
-            fretCount={fretCount}
-            onMinChange={setFretMin}
-            onMaxChange={setFretMax}
-          />
           <button onClick={handleClear} disabled={submitted}>
             Clear
           </button>
