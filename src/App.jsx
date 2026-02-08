@@ -3,9 +3,11 @@ import IntervalExercise from "./exercises/IntervalExercise";
 import StepExercise from "./exercises/WholeHalfStepExercise";
 import FretNoteExercise from "./exercises/FretNoteExercise";
 import PlaceStepExercise from "./exercises/PlaceStepExercise";
+import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import "./App.css";
 
 const exercises = [
+  { id: "identify-note", name: "9. Identify the note", component: IdentifyNoteExercise },
   { id: "fret-notes", name: "10. Find notes on a fret", component: FretNoteExercise },
   { id: "whole-half-steps", name: "12. Identify whole and half steps", component: StepExercise },
   { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
