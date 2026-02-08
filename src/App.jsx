@@ -6,6 +6,7 @@ import PlaceStepExercise from "./exercises/PlaceStepExercise";
 import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import MajorScaleExercise from "./exercises/MajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
+import PlaceIntervalExercise from "./exercises/PlaceIntervalExercise";
 import "./App.css";
 
 const exercises = [
@@ -15,6 +16,7 @@ const exercises = [
   { id: "whole-half-steps", name: "12. Identify whole and half steps", component: StepExercise },
   { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
   { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },
+  { id: "place-interval", name: "17. Place major and perfect intervals", component: PlaceIntervalExercise },
   { id: "interval", name: "18. Identify interval notes", component: IntervalExercise },
 ];
 
