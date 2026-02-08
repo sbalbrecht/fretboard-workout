@@ -1,0 +1,198 @@
+diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
+index 520cdbf..78635c2 100644
+--- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
++++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
+@@ -133,29 +133,33 @@ function getDimensions({ topPadding, bottomPadding, leftPadding, rightPadding, w
+     return { totalWidth, totalHeight };
+ }
+ const getPositionFromMouseCoords = ({ event, stringsGroup, leftPadding, nutWidth, strings, frets, dots }) => {
+-    const { width: stringsGroupWidth, height: stringsGroupHeight } = stringsGroup.node().getBoundingClientRect();
+-    const bounds = event.target.getBoundingClientRect();
+-    const x = event.clientX - bounds.left;
+-    const y = event.clientY - bounds.top;
+-    let foundString = 0;
+-    const stringDistance = stringsGroupHeight / (strings.length - 1);
+-    for (let i = 0; i < strings.length; i++) {
+-        if (y < stringDistance * (i + 1)) {
+-            foundString = i;
+-            break;
++    const rect = stringsGroup.node().getBoundingClientRect();
++    const x = event.clientX - rect.left;
++    const y = event.clientY - rect.top;
++    let foundString = strings.length - 1;
++    if (rect.height > 0) {
++        const stringDistance = rect.height / (strings.length - 1);
++        for (let i = 0; i < strings.length; i++) {
++            if (y < stringDistance * (i + 0.5)) {
++                foundString = i;
++                break;
++            }
+         }
+     }
+-    let foundFret = -1;
+-    const percentX = (Math.max(0, x - leftPadding) / stringsGroupWidth) * 100;
+-    for (let i = 0; i < frets.length; i++) {
+-        if (percentX < frets[i]) {
++    let foundFret = 0;
++    if (rect.width > 0) {
++        foundFret = frets.length - 1;
++        const percentX = (Math.max(0, x) / rect.width) * 100;
++        for (let i = 0; i < frets.length; i++) {
++            if (percentX < frets[i]) {
++                foundFret = i;
++                break;
++            }
+             foundFret = i;
+-            break;
+         }
+-        foundFret = i;
+-    }
+-    if (x < leftPadding + nutWidth) {
+-        foundFret = 0;
++        if (x < nutWidth) {
++            foundFret = 0;
++        }
+     }
+     const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
+     return foundDot || {
+@@ -854,7 +858,7 @@ class Fretboard {
+         if (this.handlers[eventName]) {
+             this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);
+         }
+-        this.handlers[eventName] = throttleDebounce.throttle(THROTTLE_INTERVAL, (event) => {
++        this.handlers[eventName] = throttleDebounce.throttle(THROTTLE_INTERVAL, true, (event) => {
+             const position = getPositionFromMouseCoords(Object.assign({ event,
+                 stringsGroup,
+                 strings,
+diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
+index 54f32a3..6379d4c 100644
+--- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
++++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
+@@ -129,29 +129,33 @@ function getDimensions({ topPadding, bottomPadding, leftPadding, rightPadding, w
+     return { totalWidth, totalHeight };
+ }
+ const getPositionFromMouseCoords = ({ event, stringsGroup, leftPadding, nutWidth, strings, frets, dots }) => {
+-    const { width: stringsGroupWidth, height: stringsGroupHeight } = stringsGroup.node().getBoundingClientRect();
+-    const bounds = event.target.getBoundingClientRect();
+-    const x = event.clientX - bounds.left;
+-    const y = event.clientY - bounds.top;
+-    let foundString = 0;
+-    const stringDistance = stringsGroupHeight / (strings.length - 1);
+-    for (let i = 0; i < strings.length; i++) {
+-        if (y < stringDistance * (i + 1)) {
+-            foundString = i;
+-            break;
++    const rect = stringsGroup.node().getBoundingClientRect();
++    const x = event.clientX - rect.left;
++    const y = event.clientY - rect.top;
++    let foundString = strings.length - 1;
++    if (rect.height > 0) {
++        const stringDistance = rect.height / (strings.length - 1);
++        for (let i = 0; i < strings.length; i++) {
++            if (y < stringDistance * (i + 0.5)) {
++                foundString = i;
++                break;
++            }
+         }
+     }
+-    let foundFret = -1;
+-    const percentX = (Math.max(0, x - leftPadding) / stringsGroupWidth) * 100;
+-    for (let i = 0; i < frets.length; i++) {
+-        if (percentX < frets[i]) {
++    let foundFret = 0;
++    if (rect.width > 0) {
++        foundFret = frets.length - 1;
++        const percentX = (Math.max(0, x) / rect.width) * 100;
++        for (let i = 0; i < frets.length; i++) {
++            if (percentX < frets[i]) {
++                foundFret = i;
++                break;
++            }
+             foundFret = i;
+-            break;
+         }
+-        foundFret = i;
+-    }
+-    if (x < leftPadding + nutWidth) {
+-        foundFret = 0;
++        if (x < nutWidth) {
++            foundFret = 0;
++        }
+     }
+     const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
+     return foundDot || {
+@@ -850,7 +854,7 @@ class Fretboard {
+         if (this.handlers[eventName]) {
+             this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);
+         }
+-        this.handlers[eventName] = throttle(THROTTLE_INTERVAL, (event) => {
++        this.handlers[eventName] = throttle(THROTTLE_INTERVAL, true, (event) => {
+             const position = getPositionFromMouseCoords(Object.assign({ event,
+                 stringsGroup,
+                 strings,
+diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
+index d2c0a74..c9d71f8 100644
+--- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
++++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
+@@ -1201,29 +1201,33 @@
+         return { totalWidth, totalHeight };
+     }
+     const getPositionFromMouseCoords = ({ event, stringsGroup, leftPadding, nutWidth, strings, frets, dots }) => {
+-        const { width: stringsGroupWidth, height: stringsGroupHeight } = stringsGroup.node().getBoundingClientRect();
+-        const bounds = event.target.getBoundingClientRect();
+-        const x = event.clientX - bounds.left;
+-        const y = event.clientY - bounds.top;
+-        let foundString = 0;
+-        const stringDistance = stringsGroupHeight / (strings.length - 1);
+-        for (let i = 0; i < strings.length; i++) {
+-            if (y < stringDistance * (i + 1)) {
+-                foundString = i;
+-                break;
++        const rect = stringsGroup.node().getBoundingClientRect();
++        const x = event.clientX - rect.left;
++        const y = event.clientY - rect.top;
++        let foundString = strings.length - 1;
++        if (rect.height > 0) {
++            const stringDistance = rect.height / (strings.length - 1);
++            for (let i = 0; i < strings.length; i++) {
++                if (y < stringDistance * (i + 0.5)) {
++                    foundString = i;
++                    break;
++                }
+             }
+         }
+-        let foundFret = -1;
+-        const percentX = (Math.max(0, x - leftPadding) / stringsGroupWidth) * 100;
+-        for (let i = 0; i < frets.length; i++) {
+-            if (percentX < frets[i]) {
++        let foundFret = 0;
++        if (rect.width > 0) {
++            foundFret = frets.length - 1;
++            const percentX = (Math.max(0, x) / rect.width) * 100;
++            for (let i = 0; i < frets.length; i++) {
++                if (percentX < frets[i]) {
++                    foundFret = i;
++                    break;
++                }
+                 foundFret = i;
+-                break;
+             }
+-            foundFret = i;
+-        }
+-        if (x < leftPadding + nutWidth) {
+-            foundFret = 0;
++            if (x < nutWidth) {
++                foundFret = 0;
++            }
+         }
+         const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
+         return foundDot || {
+@@ -2924,7 +2928,7 @@
+             if (this.handlers[eventName]) {
+                 this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);
+             }
+-            this.handlers[eventName] = throttle(THROTTLE_INTERVAL, (event) => {
++            this.handlers[eventName] = throttle(THROTTLE_INTERVAL, true, (event) => {
+                 const position = getPositionFromMouseCoords(Object.assign({ event,
+                     stringsGroup,
+                     strings,
