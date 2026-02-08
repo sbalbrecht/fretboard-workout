@@ -144,7 +144,7 @@ export default function StepExercise() {
     <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
       <h1>Identify whole and half steps</h1>
       <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>
-        Is this a whole step or a half step?
+        Is this a <span style={{ fontWeight: 'bold' }}>Whole</span> step or a <span style={{ fontWeight: 'bold' }}>half</span> step?
       </p>
 
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />

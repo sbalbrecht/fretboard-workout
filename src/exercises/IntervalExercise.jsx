@@ -243,12 +243,11 @@ export default function IntervalExercise() {
   );
 
   const intervalName = INTERVALS[intervalKey].name;
-  const prompt = `Find the ${direction} ${intervalName}`;
 
   return (
     <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
       <h1>Identify interval notes</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>{prompt}</p>
+      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>Find the <span style={{ fontWeight: 'bold' }}>{direction} {intervalName}</span></p>
 
       <Fretboard
         ref={fretboardRef}

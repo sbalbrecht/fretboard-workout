@@ -11,7 +11,7 @@ import {
 } from "@moonwave99/fretboard.js";
 
 export const Fretboard = forwardRef(
-  ({ options = {}, permanentNotes = [], onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ options = {}, permanentNotes = [], highlightAreas, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const containerRef = useRef(null);
     const fretboardRef = useRef(null);
     const dotsRef = useRef([]);
@@ -50,6 +50,8 @@ export const Fretboard = forwardRef(
         fretCount: fretCount,
         showFretNumbers,
         scaleFrets,
+        highlightRadius: 5,
+        highlightFill: 'PaleTurquoise',
         crop: crop ?? false,
         ...(dotSize !== undefined && { dotSize }),
         ...(dotFill !== undefined && { dotFill }),
@@ -79,10 +81,14 @@ export const Fretboard = forwardRef(
 
       renderDots();
 
+      if (highlightAreas && highlightAreas.length > 0) {
+        fretboard.highlightAreas(...highlightAreas);
+      }
+
       return () => {
         fretboard.removeEventListeners();
       };
-    }, [options, onClick, onMouseMove, onMouseLeave, renderDots]);
+    }, [options, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas]);
 
     useEffect(() => {
       renderDots();
