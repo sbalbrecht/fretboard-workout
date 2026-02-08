@@ -66,6 +66,56 @@ export function getIntervalNote(rootNote, rootOctave, intervalKey, direction) {
   };
 }
 
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTER_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+
+function parseNoteLetter(note) {
+  const letter = note[0];
+  let accidentalOffset = 0;
+  for (let i = 1; i < note.length; i++) {
+    if (note[i] === '#') accidentalOffset++;
+    else if (note[i] === 'b') accidentalOffset--;
+  }
+  return { letter, accidentalOffset };
+}
+
+function formatAccidental(offset) {
+  if (offset === 0) return '';
+  if (offset > 0) return offset >= 2 ? '𝄪' : '#';
+  return 'b'.repeat(-offset);
+}
+
+export function getMajorScaleNoteNames(rootNote) {
+  const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const { letter: rootLetter, accidentalOffset: rootAccidental } = parseNoteLetter(rootNote);
+  const rootLetterIndex = LETTERS.indexOf(rootLetter);
+  const rootPitch = LETTER_SEMITONES[rootLetterIndex] + rootAccidental;
+
+  return MAJOR_SCALE.map((semitones, degree) => {
+    const letterIndex = (rootLetterIndex + degree) % 7;
+    const targetNaturalPitch = LETTER_SEMITONES[letterIndex];
+    const targetPitch = rootPitch + semitones;
+    let accidental = ((targetPitch - targetNaturalPitch) % 12 + 12) % 12;
+    if (accidental > 6) accidental -= 12;
+    return LETTERS[letterIndex] + formatAccidental(accidental);
+  });
+}
+
+const ENHARMONIC_FLAT = {
+  'C#': 'Db',
+  'D#': 'Eb',
+  'F#': 'Gb',
+  'G#': 'Ab',
+  'A#': 'Bb',
+};
+
+export function preferredScaleRoot(note) {
+  const scaleNames = getMajorScaleNoteNames(note);
+  const accidentalCount = scaleNames.filter(n => n.length > 1).length;
+  if (accidentalCount < 7) return note;
+  return ENHARMONIC_FLAT[note] || note;
+}
+
 export function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
