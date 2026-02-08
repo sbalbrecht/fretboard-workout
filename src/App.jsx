@@ -23,7 +23,7 @@ function App() {
   return (
     <div className="app-layout">
       <nav className="sidebar">
-        <div className="sidebar-title">Fretmaster</div>
+        <div className="sidebar-title">Fretboard Workout</div>
         <div className="sidebar-list">
           {exercises.map((ex) => (
             <div
