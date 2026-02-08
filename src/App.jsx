@@ -5,6 +5,7 @@ import FretNoteExercise from "./exercises/FretNoteExercise";
 import PlaceStepExercise from "./exercises/PlaceStepExercise";
 import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import MajorScaleExercise from "./exercises/MajorScaleExercise";
+import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
 import "./App.css";
 
 const exercises = [
@@ -13,6 +14,7 @@ const exercises = [
   { id: "major-scale", name: "11. Find the major scale on a string", component: MajorScaleExercise },
   { id: "whole-half-steps", name: "12. Identify whole and half steps", component: StepExercise },
   { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
+  { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },
   { id: "interval", name: "18. Identify interval notes", component: IntervalExercise },
 ];
 
