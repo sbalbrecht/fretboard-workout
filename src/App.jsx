@@ -1,9 +1,11 @@
 import { useState } from "react";
 import IntervalExercise from "./exercises/IntervalExercise";
+import StepExercise from "./exercises/WholeHalfStepExercise";
 import "./App.css";
 
 const exercises = [
-  { id: "interval", name: "Interval Exercise", component: IntervalExercise },
+  { id: "whole-half-steps", name: "12. Identify whole and half steps", component: StepExercise },
+  { id: "interval", name: "18. Identify interval notes", component: IntervalExercise },
 ];
 
 function App() {

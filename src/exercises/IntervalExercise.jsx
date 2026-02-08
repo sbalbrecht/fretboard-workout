@@ -247,7 +247,7 @@ export default function IntervalExercise() {
 
   return (
     <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
-      <h1>Interval Exercise</h1>
+      <h1>Identify interval notes</h1>
       <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>{prompt}</p>
 
       <Fretboard
