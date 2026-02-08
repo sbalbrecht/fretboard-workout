@@ -14,33 +14,30 @@ function getRandomInt(min, max) {
 const INTERVAL_KEYS = Object.keys(INTERVALS);
 
 function generateExercise(fretMin, fretMax, fretCount) {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    const string = getRandomInt(1, 6);
-    const fret = getRandomInt(fretMin, fretMax);
-    const intervalKey = INTERVAL_KEYS[getRandomInt(0, INTERVAL_KEYS.length - 1)];
-    const direction = Math.random() < 0.5 ? "ascending" : "descending";
+  const string = getRandomInt(1, 6);
+  const fret = getRandomInt(fretMin, fretMax);
+  const root = getNoteAtFret(string, fret);
+  const searchMin = Math.max(0, fret - 4);
+  const searchMax = Math.min(fretCount, fret + 4);
 
-    const root = getNoteAtFret(string, fret);
-    const target = getIntervalNote(root.note, root.octave, intervalKey, direction);
-
-    const searchMin = Math.max(0, fret - 4);
-    const searchMax = Math.min(fretCount, fret + 4);
-    const correctPositions = findNotePositions(
-      target.note, target.octave, searchMin, searchMax
-    ).filter((p) => !(p.string === string && p.fret === fret));
-
-    if (correctPositions.length > 0) {
-      return {
-        rootPosition: { string, fret },
-        intervalKey,
-        direction,
-      };
+  const validChoices = [];
+  for (const intervalKey of INTERVAL_KEYS) {
+    for (const direction of ["ascending", "descending"]) {
+      const target = getIntervalNote(root.note, root.octave, intervalKey, direction);
+      const hasPosition = findNotePositions(
+        target.note, target.octave, searchMin, searchMax
+      ).some((p) => !(p.string === string && p.fret === fret));
+      if (hasPosition) {
+        validChoices.push({ intervalKey, direction });
+      }
     }
   }
+
+  const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
   return {
-    rootPosition: { string: 6, fret: 5 },
-    intervalKey: "P5",
-    direction: "ascending",
+    rootPosition: { string, fret },
+    intervalKey: choice.intervalKey,
+    direction: choice.direction,
   };
 }
 
@@ -50,9 +47,7 @@ export default function IntervalExercise() {
 
   const [fretMin, setFretMin] = useState(3);
   const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() =>
-    generateExercise(3, 12, fretCount)
-  );
+  const [exercise, setExercise] = useState(() => generateExercise(3, 12, fretCount));
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
@@ -156,14 +151,13 @@ export default function IntervalExercise() {
   }, [submitted, placedNotes]);
 
   const onClick = useCallback(
-    (pos) => {
+    pos => {
       if (submitted) return;
       if (equalsNote(rootPosition, pos)) return;
 
-      const placedNote = placedNotes.find((p) => equalsNote(p, pos));
-      if (placedNote) {
-        const updatedNotes = placedNotes.filter((p) => !equalsNote(p, pos));
+      if (placedNotes.find((p) => equalsNote(p, pos))) {
         const newNote = { ...pos, isPreview: true };
+        const updatedNotes = placedNotes.filter((p) => !equalsNote(p, pos));
         fretboardRef.current?.setDots([...updatedNotes, newNote]);
         setPlacedNotes(updatedNotes);
         setHoveredNote(newNote);
@@ -236,7 +230,7 @@ export default function IntervalExercise() {
         if (isPermanent) return "#222";
         if (isCorrect) return "green";
         if (isWrong) return "darkred";
-        if (isMissed) return "darkorange";
+        if (isMissed) return "OrangeRed";
         if (isPreview) return "green";
         if (isRemovable) return "darkred";
         return "RoyalBlue";
