@@ -47,3 +47,8 @@
   flex: 1;
   overflow: auto;
 }
+
+dfn {
+  text-decoration: underline dashed;
+  cursor: help;
+}

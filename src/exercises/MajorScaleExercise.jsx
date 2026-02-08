@@ -201,7 +201,10 @@ export default function MajorScaleExercise() {
   return (
     <ExerciseLayout
       title="Find the major scale on a string"
-      prompt={<>Place the <strong>{rootNote} major</strong> scale going up on <strong>string {rootPosition.string}</strong></>}
+      prompt={<>
+        <p>Place each note of the <strong>{rootNote} major</strong> scale going up <strong>string {rootPosition.string}</strong>.</p>
+        <p>Say each note aloud as you place them. Remember to follow the <dfn title="All seven letters get used exactly once in a scale.">alphabet rule</dfn> when naming each note.</p>
+      </>}
       feedback={feedbackMessage}
       controls={
         <>

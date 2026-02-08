@@ -2,7 +2,7 @@ export default function ExerciseLayout({ title, prompt, controls, feedback, chil
   return (
     <div style={{ padding: "20px", maxWidth: "1000px", margin: "auto" }}>
       <h1>{title}</h1>
-      <p style={{ fontSize: "1.2em", marginBottom: "16px" }}>{prompt}</p>
+      <div style={{ fontSize: "1.2em", marginBottom: "16px" }}>{prompt}</div>
 
       {children}
 
