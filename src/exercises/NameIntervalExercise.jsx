@@ -5,13 +5,31 @@ import { getRandomInt } from "../utils/music";
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PITCHES = [0, 2, 4, 5, 7, 9, 11];
 const DEGREE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
-
 const ACCIDENTAL_OPTIONS = [
   { label: "bb", offset: -2 },
   { label: "b", offset: -1 },
   { label: "♮", offset: 0 },
   { label: "#", offset: 1 },
   { label: "𝄪", offset: 2 },
+];
+const ABBREVIATIONS = [
+  { semitones: 0, name: 'Perfect 1st', symbol: '1' },
+  { semitones: 1, name: 'Minor 2nd', symbol: '♭2' },
+  { semitones: 2, name: 'Major 2nd', symbol: '2' },
+  { semitones: 3, name: 'Augmented 2nd', symbol: '♯2' },
+  { semitones: 3, name: 'Minor 3rd', symbol: '♭3' },
+  { semitones: 4, name: 'Major 3rd', symbol: '3' },
+  { semitones: 5, name: 'Perfect 4th', symbol: '4' },
+  { semitones: 6, name: 'Augmented 4th', symbol: '♯4' },
+  { semitones: 6, name: 'Diminished 5th', symbol: '𝄫5' },
+  { semitones: 7, name: 'Perfect 5th', symbol: '5' },
+  { semitones: 8, name: 'Augmented 5th', symbol: '♯5' },
+  { semitones: 8, name: 'Minor 6th', symbol: '♭6' },
+  { semitones: 9, name: 'Major 6th', symbol: '6' },
+  { semitones: 9, name: 'Diminished 7th', symbol: '𝄫7' },
+  { semitones: 10, name: 'Minor 7th', symbol: '♭7' },
+  { semitones: 11, name: 'Major 7th', symbol: '7' },
+  { semitones: 12, name: 'Perfect 8th', symbol: '8' },
 ];
 
 const DEGREE_OPTIONS = [2, 3, 4, 5, 6, 7];
@@ -131,6 +149,17 @@ export default function NameIntervalExercise() {
         </>
       }
     >
+      <details style={{ paddingBottom: '2rem' }}>
+        <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
+        <table>
+          {ABBREVIATIONS.map(abbr => (
+            <tr>
+              <th style={{ textAlign: 'left' }}>{abbr.name}</th>
+              <td style={{ textAlign: 'right', minWidth: '3rem' }}>{abbr.symbol}</td>
+            </tr>
+          ))}
+        </table>
+      </details>
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
           <span style={{ fontWeight: "bold", marginRight: "4px" }}>Quality:</span>
