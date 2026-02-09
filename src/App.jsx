@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import IntervalExercise from "./exercises/IntervalExercise";
 import StepExercise from "./exercises/WholeHalfStepExercise";
 import FretNoteExercise from "./exercises/FretNoteExercise";
@@ -22,9 +22,24 @@ const exercises = [
   { id: "name-interval", name: "19. Name the interval", component: NameIntervalExercise },
 ];
 
+function getIdFromHash() {
+  const hash = window.location.hash.slice(1);
+  return exercises.find((e) => e.id === hash) ? hash : exercises[0].id;
+}
+
 function App() {
-  const [activeId, setActiveId] = useState(exercises[0].id);
+  const [activeId, setActiveId] = useState(getIdFromHash);
   const ActiveComponent = exercises.find((e) => e.id === activeId).component;
+
+  useEffect(() => {
+    const onHashChange = () => setActiveId(getIdFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const navigate = (id) => {
+    window.location.hash = id;
+  };
 
   return (
     <div className="app-layout">
@@ -32,12 +47,13 @@ function App() {
         <div className="sidebar-title">Fretboard Workout</div>
         <div className="sidebar-list">
           {exercises.map((ex) => (
-            <div
+            <a
               key={ex.id}
-              onClick={() => setActiveId(ex.id)}
+              href={`#${ex.id}`}
+              onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
               className={`sidebar-button${activeId === ex.id ? " active" : ""}`}>
               {ex.name}
-            </div>
+            </a>
           ))}
         </div>
       </nav>
