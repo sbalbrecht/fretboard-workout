@@ -60,7 +60,7 @@ export const Fretboard = forwardRef(
         dotTextSize,
         width,
         height,
-        scaleFrets = true,
+        scaleFrets = false,
         font,
       } = options;
 
