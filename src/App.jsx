@@ -7,6 +7,7 @@ import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import MajorScaleExercise from "./exercises/MajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
 import PlaceIntervalExercise from "./exercises/PlaceIntervalExercise";
+import NameIntervalExercise from "./exercises/NameIntervalExercise";
 import "./App.css";
 
 const exercises = [
@@ -18,6 +19,7 @@ const exercises = [
   { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },
   { id: "place-interval", name: "17. Place major and perfect intervals", component: PlaceIntervalExercise },
   { id: "interval", name: "18. Identify interval notes", component: IntervalExercise },
+  { id: "name-interval", name: "19. Name the interval", component: NameIntervalExercise },
 ];
 
 function App() {
