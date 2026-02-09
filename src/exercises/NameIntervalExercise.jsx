@@ -48,32 +48,33 @@ function formatIntervalName(degree, offset) {
 }
 
 function generateExercise() {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const bottomLetterIdx = getRandomInt(0, 6);
-    const bottomAcc = getRandomInt(-1, 1);
-    const degree = DEGREE_OPTIONS[getRandomInt(0, DEGREE_OPTIONS.length - 1)];
+  const bottomLetterIdx = getRandomInt(0, 6);
+  const bottomAcc = getRandomInt(-1, 1);
+  const degree = DEGREE_OPTIONS[getRandomInt(0, DEGREE_OPTIONS.length - 1)];
+  const isPerfect = degree === 4 || degree === 5;
 
-    const isPerfect = degree === 4 || degree === 5;
-    const minOffset = isPerfect ? -1 : -2;
-    const offset = getRandomInt(minOffset, 1);
+  const topLetterIdx = (bottomLetterIdx + degree - 1) % 7;
+  const baseRaw = ((LETTER_PITCHES[bottomLetterIdx] + DEGREE_SEMITONES[degree - 1] - LETTER_PITCHES[topLetterIdx]) % 12 + 12) % 12;
+  const base = baseRaw > 6 ? baseRaw - 12 : baseRaw;
 
-    const actualSemitones = DEGREE_SEMITONES[degree - 1] + offset;
-    if (actualSemitones < 1 || actualSemitones > 12) continue;
+  const minOffset = Math.max(
+    isPerfect ? -1 : -2,
+    -2 - base - bottomAcc,
+    1 - DEGREE_SEMITONES[degree - 1],
+  );
+  const maxOffset = Math.min(
+    1,
+    2 - base - bottomAcc,
+    12 - DEGREE_SEMITONES[degree - 1],
+  );
 
-    const topLetterIdx = (bottomLetterIdx + degree - 1) % 7;
-    const bottomPitch = (LETTER_PITCHES[bottomLetterIdx] + bottomAcc + 12) % 12;
-    const topPitch = (bottomPitch + actualSemitones) % 12;
+  const offset = getRandomInt(minOffset, maxOffset);
+  const topAcc = base + bottomAcc + offset;
 
-    let topAcc = ((topPitch - LETTER_PITCHES[topLetterIdx]) % 12 + 12) % 12;
-    if (topAcc > 6) topAcc -= 12;
-    if (topAcc < -2 || topAcc > 2) continue;
+  const bottomNote = LETTERS[bottomLetterIdx] + formatNoteAcc(bottomAcc);
+  const topNote = LETTERS[topLetterIdx] + formatNoteAcc(topAcc);
 
-    const bottomNote = LETTERS[bottomLetterIdx] + formatNoteAcc(bottomAcc);
-    const topNote = LETTERS[topLetterIdx] + formatNoteAcc(topAcc);
-
-    return { bottomNote, topNote, answerDegree: degree, answerOffset: offset };
-  }
-  return { bottomNote: "C", topNote: "E", answerDegree: 3, answerOffset: 0 };
+  return { bottomNote, topNote, answerDegree: degree, answerOffset: offset };
 }
 
 export default function NameIntervalExercise() {
@@ -138,7 +139,10 @@ export default function NameIntervalExercise() {
   return (
     <ExerciseLayout
       title="Name the interval"
-      prompt={<>What is the ascending interval from <strong>{bottomNote}</strong> to <strong>{topNote}</strong>?</>}
+      prompt={<>
+        <p>Name the ascending interval from <strong>{bottomNote}</strong> to <strong>{topNote}</strong>.</p>
+        <p>Each interval has multiple possible names; however, only one interval name is correct when the note names are known.</p>
+      </>}
       feedback={feedbackMessage}
       controls={
         <>
