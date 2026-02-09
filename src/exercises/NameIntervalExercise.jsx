@@ -65,7 +65,7 @@ function generateExercise() {
   const maxOffset = Math.min(
     1,
     2 - base - bottomAcc,
-    12 - DEGREE_SEMITONES[degree - 1],
+    11 - DEGREE_SEMITONES[degree - 1],
   );
 
   const offset = getRandomInt(minOffset, maxOffset);
