@@ -2,7 +2,13 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import FretRangeControl from "../components/FretRangeControl";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
+
+const stepOptions = [
+  { value: "whole", label: "Whole" },
+  { value: "half", label: "Half" },
+];
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -109,8 +115,8 @@ export default function StepExercise() {
     [fretCount]
   );
 
-  const handleAnswer = (choice) => {
-    setUserAnswer(choice);
+  const handleSubmit = () => {
+    if (!userAnswer) return;
     setSubmitted(true);
   };
 
@@ -126,10 +132,11 @@ export default function StepExercise() {
       : `Wrong — it was a ${answer} step`
     : null;
 
+
   return (
     <ExerciseLayout
       title="Identify whole and half steps"
-      prompt={<>Is this a <strong>Whole</strong> step or a <strong>half</strong> step?</>}
+      prompt={<>Is this a <strong>Whole</strong> step or a <strong>Half</strong> step?</>}
       feedback={feedbackMessage}
       settings={
         <FretRangeControl
@@ -142,13 +149,25 @@ export default function StepExercise() {
       }
       controls={
         <>
-          <button onClick={() => handleAnswer("whole")} disabled={submitted}>Whole</button>
-          <button onClick={() => handleAnswer("half")} disabled={submitted}>half</button>
-          <button onClick={handleNew}>New</button>
+          <button className="button" onClick={handleNew}>New</button>
+          <button className="button is-primary" onClick={handleSubmit} disabled={submitted || !userAnswer}>
+            Submit
+          </button>
         </>
       }
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
+
+      <div className="mt-4 is-flex is-align-items-center">
+        <span className="mr-1 has-text-weight-bold">Step:</span>
+        <ChoiceButtonGroup
+          options={stepOptions}
+          selected={userAnswer}
+          answer={answer}
+          submitted={submitted}
+          onSelect={setUserAnswer}
+        />
+      </div>
     </ExerciseLayout>
   );
 }

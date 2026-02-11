@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import FretRangeControl from "../components/FretRangeControl";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
 const INTERVAL_OPTIONS = [
@@ -14,6 +15,7 @@ const INTERVAL_OPTIONS = [
   { name: "MA7", semitones: 11 },
   { name: "P8", semitones: 12 },
 ];
+const intervalOptions = INTERVAL_OPTIONS.map(({ name }) => ({ value: name, label: name }));
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -124,14 +126,6 @@ export default function IdentifyIntervalExercise() {
       : `Wrong — it was a ${answer}`
     : null;
 
-  const getButtonClasses = (isSelected, isCorrectAnswer) => {
-    const base = 'button';
-    if (submitted && isCorrectAnswer) return `${base} is-success`;
-    if (submitted && isSelected) return `${base} is-danger`;;
-    if (isSelected) return `${base} is-info`;
-    return base;
-  };
-
   return (
     <ExerciseLayout
       title="Identify the interval"
@@ -148,29 +142,22 @@ export default function IdentifyIntervalExercise() {
       }
       controls={
         <>
-          <button class="button" onClick={handleNew}>New</button>
-          <button class="button is-primary" onClick={handleSubmit} disabled={submitted || !userAnswer}>
-            Submit
-          </button>
+          <button className="button" onClick={handleNew}>New</button>
+          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
         </>
       }
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap" style={{ gap: "6px" }}>
-        <span className="mr-1 has-text-weight-bold">Interval:</span>
-        <div className="buttons">
-          {INTERVAL_OPTIONS.map(({ name }) => (
-            <button
-              key={name}
-              className={getButtonClasses(name === userAnswer, name === answer)}
-              onClick={() => !submitted && setUserAnswer(name)}
-              disabled={submitted}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+      <div className="mt-4 is-flex is-align-items-center">
+        <span className="mr-2 has-text-weight-bold">Interval:</span>
+        <ChoiceButtonGroup
+          options={intervalOptions}
+          selected={userAnswer}
+          answer={answer}
+          submitted={submitted}
+          onSelect={setUserAnswer}
+        />
       </div>
     </ExerciseLayout>
   );

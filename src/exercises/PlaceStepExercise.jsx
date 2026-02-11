@@ -3,6 +3,9 @@ import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import FretRangeControl from "../components/FretRangeControl";
 import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
+
+const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -223,40 +226,6 @@ export default function PlaceStepExercise() {
     [fretCount]
   );
 
-  const getNoteButtonStyle = (note) => {
-    const base = {
-      padding: "6px 10px",
-      minWidth: "40px",
-      borderRadius: "4px",
-      cursor: submitted ? "default" : "pointer",
-      fontWeight: "normal",
-      fontSize: "0.9em",
-    };
-
-    if (submitted) {
-      const isCorrectNote = note === targetNoteName;
-      const isUserSelection = note === selectedNote;
-      const userWasCorrect = selectedNote === targetNoteName;
-
-      if (isCorrectNote && isUserSelection) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      if (isUserSelection && !userWasCorrect) {
-        return { ...base, backgroundColor: "tomato", color: "white", border: "2px solid darkred", fontWeight: "bold" };
-      }
-      if (isCorrectNote && !userWasCorrect) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      return { ...base, backgroundColor: "#f0f0f0", color: "#aaa", border: "1px solid #ddd" };
-    }
-
-    if (note === selectedNote) {
-      return { ...base, backgroundColor: "DeepSkyBlue", color: "white", border: "2px solid RoyalBlue", fontWeight: "bold" };
-    }
-
-    return { ...base, backgroundColor: "#f0f0f0", color: "#333", border: "1px solid #ccc" };
-  };
-
   return (
     <ExerciseLayout
       title="Place whole and half steps"
@@ -273,13 +242,9 @@ export default function PlaceStepExercise() {
       }
       controls={
         <>
-          <button onClick={handleClear} disabled={submitted}>
-            Clear
-          </button>
-          <button onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>
-            Submit
-          </button>
-          <button onClick={handleNew}>New</button>
+          <button className="button" onClick={handleClear} disabled={submitted}>Clear</button>
+          <button className="button" onClick={handleNew}>New</button>
+          <button className="button is-primary" onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>Submit</button>
         </>
       }
     >
@@ -302,16 +267,13 @@ export default function PlaceStepExercise() {
         }}
       >
         <span style={{ fontWeight: "bold", marginRight: "4px" }}>Note name:</span>
-        {NOTES.map((note) => (
-          <button
-            key={note}
-            onClick={() => !submitted && setSelectedNote(note)}
-            disabled={submitted}
-            style={getNoteButtonStyle(note)}
-          >
-            {note}
-          </button>
-        ))}
+        <ChoiceButtonGroup
+          options={noteOptions}
+          selected={selectedNote}
+          answer={targetNoteName}
+          submitted={submitted}
+          onSelect={setSelectedNote}
+        />
       </div>
     </ExerciseLayout>
   );

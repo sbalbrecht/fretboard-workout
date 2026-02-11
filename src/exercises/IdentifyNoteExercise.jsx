@@ -2,7 +2,10 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import FretRangeControl from "../components/FretRangeControl";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
+
+const noteOptions = NOTES.map((note) => ({ value: note, label: note }));
 
 function generateExercise(fretMin, fretMax) {
   const string = getRandomInt(1, 6);
@@ -63,39 +66,6 @@ export default function IdentifyNoteExercise() {
       : `Wrong — it was ${noteName}`
     : null;
 
-  const getNoteButtonStyle = (note) => {
-    const base = {
-      padding: "6px 10px",
-      minWidth: "40px",
-      borderRadius: "4px",
-      cursor: submitted ? "default" : "pointer",
-      fontWeight: "normal",
-      fontSize: "0.9em",
-    };
-
-    if (submitted) {
-      const isCorrectNote = note === noteName;
-      const isUserSelection = note === selectedNote;
-      const userWasCorrect = selectedNote === noteName;
-
-      if (isCorrectNote && isUserSelection) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      if (isUserSelection && !userWasCorrect) {
-        return { ...base, backgroundColor: "tomato", color: "white", border: "2px solid darkred", fontWeight: "bold" };
-      }
-      if (isCorrectNote && !userWasCorrect) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      return { ...base, backgroundColor: "#f0f0f0", color: "#aaa", border: "1px solid #ddd" };
-    }
-
-    if (note === selectedNote) {
-      return { ...base, backgroundColor: "DeepSkyBlue", color: "white", border: "2px solid RoyalBlue", fontWeight: "bold" };
-    }
-
-    return { ...base, backgroundColor: "#f0f0f0", color: "#333", border: "1px solid #ccc" };
-  };
 
   return (
     <ExerciseLayout
@@ -113,35 +83,22 @@ export default function IdentifyNoteExercise() {
       }
       controls={
         <>
-          <button onClick={handleSubmit} disabled={submitted || !selectedNote}>
-            Submit
-          </button>
-          <button onClick={handleNew}>New</button>
+          <button className="button" onClick={handleNew}>New</button>
+          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
         </>
       }
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontWeight: "bold", marginRight: "4px" }}>Note name:</span>
-        {NOTES.map((note) => (
-          <button
-            key={note}
-            onClick={() => !submitted && setSelectedNote(note)}
-            disabled={submitted}
-            style={getNoteButtonStyle(note)}
-          >
-            {note}
-          </button>
-        ))}
+      <div className="mt-4 is-flex is-align-items-center">
+        <span className="mr-2 has-text-weight-bold">Note name:</span>
+        <ChoiceButtonGroup
+          options={noteOptions}
+          selected={selectedNote}
+          answer={noteName}
+          submitted={submitted}
+          onSelect={setSelectedNote}
+        />
       </div>
     </ExerciseLayout>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ExerciseLayout from "../components/ExerciseLayout";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { getRandomInt } from "../utils/music";
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -33,6 +34,8 @@ const ABBREVIATIONS = [
 ];
 
 const DEGREE_OPTIONS = [2, 3, 4, 5, 6, 7];
+const qualityOptions = ACCIDENTAL_OPTIONS.map(({ label, offset }) => ({ value: offset, label }));
+const degreeOptions = DEGREE_OPTIONS.map((deg) => ({ value: deg, label: String(deg) }));
 
 function formatNoteAcc(offset) {
   if (offset === 0) return "";
@@ -106,14 +109,6 @@ export default function NameIntervalExercise() {
       : `Wrong — it was ${formatIntervalName(answerDegree, answerOffset)}`
     : null;
 
-  const getButtonClasses = (isSelected, isCorrectAnswer) => {
-    const base = 'button';
-    if (submitted && isCorrectAnswer) return `${base} is-success`;
-    if (submitted && isSelected) return `${base} is-danger`;;
-    if (isSelected) return `${base} is-info`;
-    return base;
-  };
-
   return (
     <ExerciseLayout
       title="Name the interval"
@@ -125,12 +120,7 @@ export default function NameIntervalExercise() {
       controls={
         <>
           <button className="button" onClick={handleNew}>New</button>
-          <button
-            onClick={handleSubmit}
-            className="button"
-            disabled={submitted || selectedDegree === null || selectedOffset === null}>
-            Submit
-          </button>
+          <button onClick={handleSubmit} className="button is-primary" disabled={submitted}>Submit</button>
         </>
       }
     >
@@ -147,32 +137,26 @@ export default function NameIntervalExercise() {
           </tbody>
         </table>
       </details>
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-          <span style={{ fontWeight: "bold", marginRight: "4px" }}>Quality:</span>
-          {ACCIDENTAL_OPTIONS.map(({ label, offset }) => (
-            <button
-              key={offset}
-              className={getButtonClasses(selectedOffset === offset, answerOffset === offset)}
-              onClick={() => !submitted && setSelectedOffset(offset)}
-              disabled={submitted}
-            >
-              {label}
-            </button>
-          ))}
+      <div className="is-flex is-flex-direction-column" style={{ gap: "12px" }}>
+        <div className="is-flex is-align-items-center">
+          <span className="mr-2 has-text-weight-bold">Quality:</span>
+          <ChoiceButtonGroup
+            options={qualityOptions}
+            selected={selectedOffset}
+            answer={answerOffset}
+            submitted={submitted}
+            onSelect={setSelectedOffset}
+          />
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-          <span style={{ fontWeight: "bold", marginRight: "4px" }}>Degree:</span>
-          {DEGREE_OPTIONS.map((deg) => (
-            <button
-              key={deg}
-              className={getButtonClasses(selectedDegree === deg, answerDegree === deg)}
-              onClick={() => !submitted && setSelectedDegree(deg)}
-              disabled={submitted}
-            >
-              {deg}
-            </button>
-          ))}
+        <div className="is-flex is-align-items-center">
+          <span className="mr-2 has-text-weight-bold">Degree:</span>
+          <ChoiceButtonGroup
+            options={degreeOptions}
+            selected={selectedDegree}
+            answer={answerDegree}
+            submitted={submitted}
+            onSelect={setSelectedDegree}
+          />
         </div>
       </div>
     </ExerciseLayout>
