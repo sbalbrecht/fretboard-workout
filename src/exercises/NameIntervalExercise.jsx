@@ -123,7 +123,7 @@ export default function NameIntervalExercise() {
     >
       <details style={{ paddingBottom: '2rem' }}>
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
-        <table class="table is-striped">
+        <table className="table is-striped">
           <tbody>
             {ABBREVIATIONS.map(abbr => (
               <tr key={abbr.name}>

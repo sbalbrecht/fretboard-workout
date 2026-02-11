@@ -23,7 +23,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
             onClick={onNew}
             title="New exercise"
           >
-            <span class="icon is-small"><RefreshIcon /></span>
+            <span className="icon is-small"><RefreshIcon /></span>
           </button>
         </div>
       </div>
