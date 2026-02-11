@@ -242,7 +242,7 @@ export default function PlaceStepExercise() {
       }
       controls={
         <>
-          <button className="button" onClick={handleClear} disabled={submitted}>Clear</button>
+          <button className="button" onClick={handleClear} disabled={submitted || !placedNote}>Clear</button>
           <button className="button" onClick={handleNew}>New</button>
           <button className="button is-primary" onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>Submit</button>
         </>
