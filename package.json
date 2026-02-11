@@ -8,13 +8,17 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "build-bulma": "sass --load-path=node_modules src/index.sass src/index.css",
+    "start": "npm run build-bulma -- --watch"
   },
   "dependencies": {
     "@chordbook/charts": "^0.0.2",
     "@moonwave99/fretboard.js": "^0.2.13",
+    "bulma": "^1.0.4",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "sass": "^1.97.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.1",

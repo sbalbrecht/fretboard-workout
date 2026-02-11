@@ -5,14 +5,14 @@ import FretRangeControl from "../components/FretRangeControl";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
 const INTERVAL_OPTIONS = [
-  { label: "P1", semitones: 0 },
-  { label: "MA2", semitones: 2 },
-  { label: "MA3", semitones: 4 },
-  { label: "P4", semitones: 5 },
-  { label: "P5", semitones: 7 },
-  { label: "MA6", semitones: 9 },
-  { label: "MA7", semitones: 11 },
-  { label: "P8", semitones: 12 },
+  { name: "P1", semitones: 0 },
+  { name: "MA2", semitones: 2 },
+  { name: "MA3", semitones: 4 },
+  { name: "P4", semitones: 5 },
+  { name: "P5", semitones: 7 },
+  { name: "MA6", semitones: 9 },
+  { name: "MA7", semitones: 11 },
+  { name: "P8", semitones: 12 },
 ];
 
 function absoluteSemitone(note, octave) {
@@ -47,7 +47,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
   return {
     note1: { string: string1, fret: fret1 },
     note2: { string: pick.string, fret: pick.fret },
-    answer: pick.interval.label,
+    answer: pick.interval.name,
   };
 }
 
@@ -107,8 +107,8 @@ export default function IdentifyIntervalExercise() {
     [fretCount]
   );
 
-  const handleAnswer = (choice) => {
-    setUserAnswer(choice);
+  const handleSubmit = () => {
+    if (!userAnswer) return;
     setSubmitted(true);
   };
 
@@ -124,38 +124,12 @@ export default function IdentifyIntervalExercise() {
       : `Wrong — it was a ${answer}`
     : null;
 
-  const getButtonStyle = (label) => {
-    const base = {
-      padding: "6px 10px",
-      minWidth: "40px",
-      borderRadius: "4px",
-      cursor: submitted ? "default" : "pointer",
-      fontWeight: "normal",
-      fontSize: "0.9em",
-    };
-
-    if (submitted) {
-      const isCorrectChoice = label === answer;
-      const isUserSelection = label === userAnswer;
-      const userWasCorrect = userAnswer === answer;
-
-      if (isCorrectChoice && isUserSelection) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      if (isUserSelection && !userWasCorrect) {
-        return { ...base, backgroundColor: "tomato", color: "white", border: "2px solid darkred", fontWeight: "bold" };
-      }
-      if (isCorrectChoice && !userWasCorrect) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      return { ...base, backgroundColor: "#f0f0f0", color: "#aaa", border: "1px solid #ddd" };
-    }
-
-    if (label === userAnswer) {
-      return { ...base, backgroundColor: "DeepSkyBlue", color: "white", border: "2px solid RoyalBlue", fontWeight: "bold" };
-    }
-
-    return { ...base, backgroundColor: "#f0f0f0", color: "#333", border: "1px solid #ccc" };
+  const getButtonClasses = (isSelected, isCorrectAnswer) => {
+    const base = 'button';
+    if (submitted && isCorrectAnswer) return `${base} is-success`;
+    if (submitted && isSelected) return `${base} is-danger`;;
+    if (isSelected) return `${base} is-info`;
+    return base;
   };
 
   return (
@@ -173,31 +147,30 @@ export default function IdentifyIntervalExercise() {
         />
       }
       controls={
-        <button onClick={handleNew}>New</button>
+        <>
+          <button class="button" onClick={handleNew}>New</button>
+          <button class="button is-primary" onClick={handleSubmit} disabled={submitted || !userAnswer}>
+            Submit
+          </button>
+        </>
       }
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontWeight: "bold", marginRight: "4px" }}>Interval:</span>
-        {INTERVAL_OPTIONS.map(({ label }) => (
-          <button
-            key={label}
-            onClick={() => !submitted && handleAnswer(label)}
-            disabled={submitted}
-            style={getButtonStyle(label)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap" style={{ gap: "6px" }}>
+        <span className="mr-1 has-text-weight-bold">Interval:</span>
+        <div className="buttons">
+          {INTERVAL_OPTIONS.map(({ name }) => (
+            <button
+              key={name}
+              className={getButtonClasses(name === userAnswer, name === answer)}
+              onClick={() => !submitted && setUserAnswer(name)}
+              disabled={submitted}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
     </ExerciseLayout>
   );

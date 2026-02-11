@@ -106,34 +106,12 @@ export default function NameIntervalExercise() {
       : `Wrong — it was ${formatIntervalName(answerDegree, answerOffset)}`
     : null;
 
-  const getButtonStyle = (isSelected, isCorrectAnswer) => {
-    const base = {
-      padding: "6px 10px",
-      minWidth: "40px",
-      borderRadius: "4px",
-      cursor: submitted ? "default" : "pointer",
-      fontWeight: "normal",
-      fontSize: "0.9em",
-    };
-
-    if (submitted) {
-      if (isCorrectAnswer && isSelected) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      if (isSelected) {
-        return { ...base, backgroundColor: "tomato", color: "white", border: "2px solid darkred", fontWeight: "bold" };
-      }
-      if (isCorrectAnswer) {
-        return { ...base, backgroundColor: "limegreen", color: "white", border: "2px solid green", fontWeight: "bold" };
-      }
-      return { ...base, backgroundColor: "#f0f0f0", color: "#aaa", border: "1px solid #ddd" };
-    }
-
-    if (isSelected) {
-      return { ...base, backgroundColor: "DeepSkyBlue", color: "white", border: "2px solid RoyalBlue", fontWeight: "bold" };
-    }
-
-    return { ...base, backgroundColor: "#f0f0f0", color: "#333", border: "1px solid #ccc" };
+  const getButtonClasses = (isSelected, isCorrectAnswer) => {
+    const base = 'button';
+    if (submitted && isCorrectAnswer) return `${base} is-success`;
+    if (submitted && isSelected) return `${base} is-danger`;;
+    if (isSelected) return `${base} is-info`;
+    return base;
   };
 
   return (
@@ -146,22 +124,27 @@ export default function NameIntervalExercise() {
       feedback={feedbackMessage}
       controls={
         <>
-          <button onClick={handleSubmit} disabled={submitted || selectedDegree === null || selectedOffset === null}>
+          <button className="button" onClick={handleNew}>New</button>
+          <button
+            onClick={handleSubmit}
+            className="button"
+            disabled={submitted || selectedDegree === null || selectedOffset === null}>
             Submit
           </button>
-          <button onClick={handleNew}>New</button>
         </>
       }
     >
       <details style={{ paddingBottom: '2rem' }}>
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
-        <table>
-          {ABBREVIATIONS.map(abbr => (
-            <tr>
-              <th style={{ textAlign: 'left' }}>{abbr.name}</th>
-              <td style={{ textAlign: 'right', minWidth: '3rem' }}>{abbr.symbol}</td>
-            </tr>
-          ))}
+        <table class="table is-striped">
+          <tbody>
+            {ABBREVIATIONS.map(abbr => (
+              <tr key={abbr.name}>
+                <th style={{ textAlign: 'left' }}>{abbr.name}</th>
+                <td style={{ textAlign: 'right', minWidth: '3rem' }}>{abbr.symbol}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </details>
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -170,9 +153,9 @@ export default function NameIntervalExercise() {
           {ACCIDENTAL_OPTIONS.map(({ label, offset }) => (
             <button
               key={offset}
+              className={getButtonClasses(selectedOffset === offset, answerOffset === offset)}
               onClick={() => !submitted && setSelectedOffset(offset)}
               disabled={submitted}
-              style={getButtonStyle(selectedOffset === offset, answerOffset === offset)}
             >
               {label}
             </button>
@@ -183,9 +166,9 @@ export default function NameIntervalExercise() {
           {DEGREE_OPTIONS.map((deg) => (
             <button
               key={deg}
+              className={getButtonClasses(selectedDegree === deg, answerDegree === deg)}
               onClick={() => !submitted && setSelectedDegree(deg)}
               disabled={submitted}
-              style={getButtonStyle(selectedDegree === deg, answerDegree === deg)}
             >
               {deg}
             </button>

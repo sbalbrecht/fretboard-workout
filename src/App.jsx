@@ -41,27 +41,34 @@ function App() {
     window.location.hash = id;
   };
 
-  return (
-    <div className="app-layout">
-      <nav className="sidebar">
-        <div className="sidebar-title">Fretboard Workout</div>
-        <div className="sidebar-list">
+  return <>
+    <nav className="navbar" role="navigation" aria-label="main navigation">
+      <div className="navbar-brand">
+        <div className="px-5 is-flex is-align-items-center">Fretboard Workout</div>
+      </div>
+    </nav>
+    <div className="is-flex">
+      <aside className="menu p-5">
+        <p className="menu-label">Exercises</p>
+        <ul className="menu-list">
           {exercises.map((ex) => (
-            <a
-              key={ex.id}
-              href={`#${ex.id}`}
-              onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
-              className={`sidebar-button${activeId === ex.id ? " active" : ""}`}>
-              {ex.name}
-            </a>
+            <li>
+              <a
+                key={ex.id}
+                href={`#${ex.id}`}
+                onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
+                className={activeId === ex.id && 'is-active'}>
+                {ex.name}
+              </a>
+            </li>
           ))}
-        </div>
-      </nav>
-      <main className="main-content">
+        </ul>
+      </aside>
+      <main className="p-4 container">
         <ActiveComponent />
       </main>
     </div>
-  );
+  </>;
 }
 
 export default App;
