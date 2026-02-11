@@ -240,12 +240,11 @@ export default function PlaceStepExercise() {
           onMaxChange={setFretMax}
         />
       }
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={!placedNote || !selectedNote}
       controls={
-        <>
-          <button className="button" onClick={handleClear} disabled={submitted || !placedNote}>Clear</button>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted || !placedNote || !selectedNote}>Submit</button>
-        </>
+        <button className="button" onClick={handleClear} disabled={submitted || (!placedNote && !selectedNote)}>Clear</button>
       }
     >
       <Fretboard

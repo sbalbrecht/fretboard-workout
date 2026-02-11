@@ -176,12 +176,11 @@ export default function FretNoteExercise() {
       title="Find notes on a fret"
       prompt={<>Find all <strong>{noteName}</strong> notes on fret {fret}</>}
       feedback={feedbackMessage}
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={false}
       controls={
-        <>
-          <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
-        </>
+        <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
       }
     >
       <Fretboard

@@ -117,12 +117,9 @@ export default function NameIntervalExercise() {
         <p>Each interval has multiple possible names; however, only one interval name is correct when the note names are known.</p>
       </>}
       feedback={feedbackMessage}
-      controls={
-        <>
-          <button className="button" onClick={handleNew}>New</button>
-          <button onClick={handleSubmit} className="button is-primary" disabled={submitted}>Submit</button>
-        </>
-      }
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={selectedDegree === null || selectedOffset === null}
     >
       <details style={{ paddingBottom: '2rem' }}>
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>

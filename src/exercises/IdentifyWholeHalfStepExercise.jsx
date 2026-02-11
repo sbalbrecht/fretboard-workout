@@ -58,7 +58,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
   };
 }
 
-export default function StepExercise() {
+export default function IdentifyWholeHalfStepExercise() {
   const fretCount = 16;
 
   const [fretMin, setFretMin] = useState(0);
@@ -147,14 +147,9 @@ export default function StepExercise() {
           onMaxChange={setFretMax}
         />
       }
-      controls={
-        <>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted || !userAnswer}>
-            Submit
-          </button>
-        </>
-      }
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={!userAnswer}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 

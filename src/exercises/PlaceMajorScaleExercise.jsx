@@ -34,7 +34,7 @@ function generateExercise() {
   };
 }
 
-export default function MajorScaleExercise() {
+export default function PlaceMajorScaleExercise() {
   const fretCount = 16;
   const fretboardRef = useRef(null);
 
@@ -206,12 +206,11 @@ export default function MajorScaleExercise() {
         <p>Say each note aloud as you place them. Remember to follow the <dfn title="All seven letters get used exactly once in a scale.">alphabet rule</dfn> when naming each note.</p>
       </>}
       feedback={feedbackMessage}
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={false}
       controls={
-        <>
-          <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
-        </>
+        <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
       }
     >
       <Fretboard

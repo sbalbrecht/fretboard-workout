@@ -140,12 +140,9 @@ export default function IdentifyIntervalExercise() {
           onMaxChange={setFretMax}
         />
       }
-      controls={
-        <>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
-        </>
-      }
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={!userAnswer}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 

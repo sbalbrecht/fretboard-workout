@@ -81,12 +81,9 @@ export default function IdentifyNoteExercise() {
           onMaxChange={setFretMax}
         />
       }
-      controls={
-        <>
-          <button className="button" onClick={handleNew}>New</button>
-          <button className="button is-primary" onClick={handleSubmit} disabled={submitted}>Submit</button>
-        </>
-      }
+      onNew={handleNew}
+      onSubmit={handleSubmit}
+      submitDisabled={!selectedNote}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
