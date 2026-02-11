@@ -256,16 +256,8 @@ export default function PlaceStepExercise() {
         onMouseLeave={onMouseLeave}
       />
 
-      <div
-        style={{
-          marginTop: "16px",
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          flexWrap: "wrap",
-        }}
-      >
-        <span style={{ fontWeight: "bold", marginRight: "4px" }}>Note name:</span>
+      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap">
+        <span className="mr-2 has-text-weight-bold">Note name:</span>
         <ChoiceButtonGroup
           options={noteOptions}
           selected={selectedNote}

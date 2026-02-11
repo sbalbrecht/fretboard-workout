@@ -121,20 +121,20 @@ export default function NameIntervalExercise() {
       onSubmit={handleSubmit}
       submitDisabled={selectedDegree === null || selectedOffset === null}
     >
-      <details style={{ paddingBottom: '2rem' }}>
+      <details className="pb-4">
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
-        <table className="table is-striped">
+        <table className="table is-striped m-2">
           <tbody>
             {ABBREVIATIONS.map(abbr => (
               <tr key={abbr.name}>
-                <th style={{ textAlign: 'left' }}>{abbr.name}</th>
-                <td style={{ textAlign: 'right', minWidth: '3rem' }}>{abbr.symbol}</td>
+                <th className="has-text-left is-size-7">{abbr.name}</th>
+                <td className="has-text-right is-size-7">{abbr.symbol}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </details>
-      <div className="is-flex is-flex-direction-column" style={{ gap: "12px" }}>
+      <div className="is-flex is-flex-direction-column is-gap-2">
         <div className="is-flex is-align-items-center">
           <span className="mr-2 has-text-weight-bold">Quality:</span>
           <ChoiceButtonGroup

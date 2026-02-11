@@ -9,7 +9,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
     <div style={{ maxWidth: '960px' }}>
       <div className="is-flex is-justify-content-space-between is-align-items-center">
         <h1 className="title mb-0">{title}</h1>
-        <div className="is-flex is-align-items-center" style={{ gap: "8px" }}>
+        <div className="is-flex is-align-items-center is-gap-1">
           {settings && (
             <button
               className="button is-small"
@@ -27,7 +27,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
           </button>
         </div>
       </div>
-      <div className="mb-4 mt-3" style={{ fontSize: "1.2em" }}>{prompt}</div>
+      <div className="mb-4 mt-3">{prompt}</div>
 
       {settings && settingsOpen && (
         <div className="mb-3">
@@ -42,7 +42,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
 
       {children}
 
-      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap" style={{ gap: "16px" }}>
+      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap is-gap-3">
         {controls}
         {submitted ? (
           <button className="button is-primary" onClick={onNew}>
