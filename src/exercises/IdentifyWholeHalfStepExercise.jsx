@@ -149,7 +149,6 @@ export default function IdentifyWholeHalfStepExercise() {
       }
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={!userAnswer}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 

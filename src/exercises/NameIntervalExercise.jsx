@@ -119,7 +119,6 @@ export default function NameIntervalExercise() {
       feedback={feedbackMessage}
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={selectedDegree === null || selectedOffset === null}
     >
       <details className="pb-4">
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>

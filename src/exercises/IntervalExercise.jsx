@@ -240,7 +240,6 @@ export default function IntervalExercise() {
       }
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={false}
       controls={
         <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
       }

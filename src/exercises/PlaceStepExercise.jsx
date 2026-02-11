@@ -161,13 +161,11 @@ export default function PlaceStepExercise() {
       if (equalsNote(startPosition, pos)) return;
 
       if (placedNote && equalsNote(placedNote, pos)) {
-        // Remove
         const newHoveredNote = { ...pos, isPreview: true };
         fretboardRef.current?.setDots([newHoveredNote]);
         setPlacedNote(null);
         setHoveredNote(newHoveredNote);
       } else {
-        // Place (replacing any existing)
         const newNote = { ...pos };
         const newHoveredNote = { ...pos, isRemovable: true };
         fretboardRef.current?.setDots([newNote, newHoveredNote]);
@@ -242,7 +240,6 @@ export default function PlaceStepExercise() {
       }
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={!placedNote || !selectedNote}
       controls={
         <button className="button" onClick={handleClear} disabled={submitted || (!placedNote && !selectedNote)}>Clear</button>
       }

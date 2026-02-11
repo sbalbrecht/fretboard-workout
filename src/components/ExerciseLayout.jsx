@@ -1,7 +1,7 @@
 import { useState } from "react";
 import RefreshIcon from "./RefreshIcon";
 
-export default function ExerciseLayout({ title, prompt, settings, controls, feedback, children, onNew, onSubmit, submitDisabled }) {
+export default function ExerciseLayout({ title, prompt, settings, controls, feedback, children, onNew, onSubmit }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const submitted = feedback !== null && feedback !== undefined;
 
@@ -32,9 +32,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
       {settings && settingsOpen && (
         <div className="mb-3">
           <div
-            className="box mt-2 is-flex is-align-items-center is-flex-wrap-wrap"
-            style={{ gap: "16px" }}
-          >
+            className="box mt-2 is-flex is-align-items-center is-flex-wrap-wrap is-gap-3">
             {settings}
           </div>
         </div>
@@ -42,7 +40,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
 
       {children}
 
-      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap is-gap-3">
+      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap is-gap-1.5">
         {controls}
         {submitted ? (
           <button className="button is-primary" onClick={onNew}>
@@ -52,14 +50,14 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
             Next
           </button>
         ) : (
-          <button className="button is-primary" onClick={onSubmit} disabled={submitDisabled}>
+          <button className="button is-primary" onClick={onSubmit}>
             Submit
           </button>
         )}
       </div>
 
       {feedback && (
-        <p style={{ marginTop: "12px", fontSize: "1.1em", fontWeight: "bold" }}>
+        <p className="mt-3 has-text-weight-bold">
           {feedback}
         </p>
       )}

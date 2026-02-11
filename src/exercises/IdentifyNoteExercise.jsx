@@ -83,7 +83,6 @@ export default function IdentifyNoteExercise() {
       }
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={!selectedNote}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 

@@ -142,7 +142,6 @@ export default function IdentifyIntervalExercise() {
       }
       onNew={handleNew}
       onSubmit={handleSubmit}
-      submitDisabled={!userAnswer}
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
