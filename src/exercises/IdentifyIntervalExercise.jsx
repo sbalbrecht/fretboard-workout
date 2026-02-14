@@ -145,8 +145,8 @@ export default function IdentifyIntervalExercise() {
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div className="mt-4 is-flex is-align-items-center">
-        <span className="mr-2 has-text-weight-bold">Interval:</span>
+      <div className="field">
+        <label className="label">Select the interval</label>
         <ChoiceButtonGroup
           options={intervalOptions}
           selected={userAnswer}

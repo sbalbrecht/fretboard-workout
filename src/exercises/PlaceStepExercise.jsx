@@ -253,8 +253,8 @@ export default function PlaceStepExercise() {
         onMouseLeave={onMouseLeave}
       />
 
-      <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap">
-        <span className="mr-2 has-text-weight-bold">Note name:</span>
+      <div className="field">
+        <label className="label">Select the note's name</label>
         <ChoiceButtonGroup
           options={noteOptions}
           selected={selectedNote}

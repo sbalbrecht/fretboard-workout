@@ -41,19 +41,25 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
       {children}
 
       <div className="mt-4 is-flex is-align-items-center is-flex-wrap-wrap is-gap-1.5">
+
         {controls}
-        {submitted ? (
-          <button className="button is-primary" onClick={onNew}>
-            <span className="icon is-small mr-1">
-              <RefreshIcon />
-            </span>
-            Next
-          </button>
-        ) : (
-          <button className="button is-primary" onClick={onSubmit}>
-            Submit
-          </button>
-        )}
+
+        <div className="field is-grouped">
+          <div className="control">
+            {submitted ? (
+              <button className="button is-link" onClick={onNew}>
+                <span className="icon is-small mr-1">
+                  <RefreshIcon />
+                </span>
+                Next
+              </button>
+            ) : (
+              <button className="button is-link" onClick={onSubmit}>
+                Submit
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {feedback && (

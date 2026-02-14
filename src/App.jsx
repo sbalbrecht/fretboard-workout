@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import IntervalExercise from "./exercises/IntervalExercise";
+import PlaceAugDimIntervalExercise from "./exercises/PlaceAugDimIntervalExercise";
 import IdentifyWholeHalfStepExercise from "./exercises/IdentifyWholeHalfStepExercise";
 import FretNoteExercise from "./exercises/FretNoteExercise";
 import PlaceStepExercise from "./exercises/PlaceStepExercise";
 import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
-import PlaceIntervalExercise from "./exercises/PlaceIntervalExercise";
+import PlaceMajorIntervalExercise from "./exercises/PlaceMajorIntervalExercise";
 import NameIntervalExercise from "./exercises/NameIntervalExercise";
 import "./App.css";
 
@@ -17,8 +17,8 @@ const exercises = [
   { id: "whole-half-steps", name: "12. Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
   { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
   { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },
-  { id: "place-interval", name: "17. Place major and perfect intervals", component: PlaceIntervalExercise },
-  { id: "interval", name: "18. Identify interval notes", component: IntervalExercise },
+  { id: "place-interval", name: "17. Place major and perfect intervals", component: PlaceMajorIntervalExercise },
+  { id: "interval", name: "18. Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
   { id: "name-interval", name: "19. Name the interval", component: NameIntervalExercise },
 ];
 

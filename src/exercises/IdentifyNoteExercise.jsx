@@ -66,7 +66,6 @@ export default function IdentifyNoteExercise() {
       : `Wrong — it was ${noteName}`
     : null;
 
-
   return (
     <ExerciseLayout
       title="Identify the note"
@@ -86,8 +85,8 @@ export default function IdentifyNoteExercise() {
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div className="mt-4 is-flex is-align-items-center">
-        <span className="mr-2 has-text-weight-bold">Note name:</span>
+      <div className="field">
+        <label className="label">Select the note's name</label>
         <ChoiceButtonGroup
           options={noteOptions}
           selected={selectedNote}

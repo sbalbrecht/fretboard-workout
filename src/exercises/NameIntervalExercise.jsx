@@ -133,27 +133,25 @@ export default function NameIntervalExercise() {
           </tbody>
         </table>
       </details>
-      <div className="is-flex is-flex-direction-column is-gap-2">
-        <div className="is-flex is-align-items-center">
-          <span className="mr-2 has-text-weight-bold">Quality:</span>
-          <ChoiceButtonGroup
-            options={qualityOptions}
-            selected={selectedOffset}
-            answer={answerOffset}
-            submitted={submitted}
-            onSelect={setSelectedOffset}
-          />
-        </div>
-        <div className="is-flex is-align-items-center">
-          <span className="mr-2 has-text-weight-bold">Degree:</span>
-          <ChoiceButtonGroup
-            options={degreeOptions}
-            selected={selectedDegree}
-            answer={answerDegree}
-            submitted={submitted}
-            onSelect={setSelectedDegree}
-          />
-        </div>
+      <div className="field">
+        <label className="label">Select the interval quality</label>
+        <ChoiceButtonGroup
+          options={qualityOptions}
+          selected={selectedOffset}
+          answer={answerOffset}
+          submitted={submitted}
+          onSelect={setSelectedOffset}
+        />
+      </div>
+      <div className="field">
+        <label className="label">Select the interval degree</label>
+        <ChoiceButtonGroup
+          options={degreeOptions}
+          selected={selectedDegree}
+          answer={answerDegree}
+          submitted={submitted}
+          onSelect={setSelectedDegree}
+        />
       </div>
     </ExerciseLayout>
   );

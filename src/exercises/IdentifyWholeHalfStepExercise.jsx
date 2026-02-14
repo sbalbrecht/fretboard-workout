@@ -152,8 +152,8 @@ export default function IdentifyWholeHalfStepExercise() {
     >
       <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
 
-      <div className="mt-4 is-flex is-align-items-center">
-        <span className="mr-1 has-text-weight-bold">Step:</span>
+      <div className="field">
+        <label className="label">Select the step</label>
         <ChoiceButtonGroup
           options={stepOptions}
           selected={userAnswer}

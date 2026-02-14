@@ -2,53 +2,33 @@ import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import FretRangeControl from "../components/FretRangeControl";
-import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import {
+  INTERVALS,
+  getNoteAtFret,
+  getIntervalNote,
+  findNotePositions,
+  getRandomInt,
+  equalsNote,
+} from "../utils/music";
 
-const INTERVAL_OPTIONS = [
-  { label: "P1", semitones: 0 },
-  { label: "MA2", semitones: 2 },
-  { label: "MA3", semitones: 4 },
-  { label: "P4", semitones: 5 },
-  { label: "P5", semitones: 7 },
-  { label: "MA6", semitones: 9 },
-  { label: "MA7", semitones: 11 },
-  { label: "P8", semitones: 12 },
-];
-
-function absoluteSemitone(note, octave) {
-  return octave * 12 + NOTES.indexOf(note);
-}
-
-function findTargetPositions(targetAbs, rootString, rootFret, fretCount) {
-  const MAX_FRET_DISTANCE = 4;
-  const positions = [];
-  for (let s = 1; s <= 6; s++) {
-    const open = getNoteAtFret(s, 0);
-    const openAbs = absoluteSemitone(open.note, open.octave);
-    const f = targetAbs - openAbs;
-    if (f < 0 || f > fretCount) continue;
-    if (Math.abs(f - rootFret) > MAX_FRET_DISTANCE) continue;
-    if (s === rootString && f === rootFret) continue;
-    positions.push({ string: s, fret: f });
-  }
-  return positions;
-}
+const INTERVAL_KEYS = Object.keys(INTERVALS);
 
 function generateExercise(fretMin, fretMax, fretCount) {
   const string = getRandomInt(1, 6);
   const fret = getRandomInt(fretMin, fretMax);
   const root = getNoteAtFret(string, fret);
-  const rootAbs = absoluteSemitone(root.note, root.octave);
+  const searchMin = Math.max(0, fret - 4);
+  const searchMax = Math.min(fretCount, fret + 4);
 
   const validChoices = [];
-  for (const interval of INTERVAL_OPTIONS) {
-    const directions = interval.semitones === 0 ? [null] : ["ascending", "descending"];
-    for (const direction of directions) {
-      const offset = direction === "descending" ? -interval.semitones : interval.semitones;
-      const targetAbs = rootAbs + offset;
-      const positions = findTargetPositions(targetAbs, string, fret, fretCount);
-      if (positions.length > 0) {
-        validChoices.push({ interval, direction });
+  for (const intervalKey of INTERVAL_KEYS) {
+    for (const direction of ["ascending", "descending"]) {
+      const target = getIntervalNote(root.note, root.octave, intervalKey, direction);
+      const hasPosition = findNotePositions(
+        target.note, target.octave, searchMin, searchMax
+      ).some((p) => !(p.string === string && p.fret === fret));
+      if (hasPosition) {
+        validChoices.push({ intervalKey, direction });
       }
     }
   }
@@ -56,43 +36,53 @@ function generateExercise(fretMin, fretMax, fretCount) {
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
   return {
     rootPosition: { string, fret },
-    interval: choice.interval,
+    intervalKey: choice.intervalKey,
     direction: choice.direction,
   };
 }
 
-export default function PlaceIntervalExercise() {
+export default function PlaceAugDimIntervalExercise() {
   const fretboardRef = useRef(null);
   const fretCount = 16;
 
   const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() => generateExercise(0, 12, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise(3, 12, fretCount));
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
 
-  const { rootPosition, interval, direction } = exercise;
+  const { rootPosition, intervalKey, direction } = exercise;
 
   const root = useMemo(
     () => getNoteAtFret(rootPosition.string, rootPosition.fret),
     [rootPosition]
   );
 
+  const target = useMemo(
+    () => getIntervalNote(root.note, root.octave, intervalKey, direction),
+    [root, intervalKey, direction]
+  );
+
   const correctPositions = useMemo(() => {
-    const rootAbs = absoluteSemitone(root.note, root.octave);
-    const offset = direction === "descending" ? -interval.semitones : interval.semitones;
-    const targetAbs = rootAbs + offset;
-    return findTargetPositions(targetAbs, rootPosition.string, rootPosition.fret, fretCount);
-  }, [root, interval, direction, rootPosition, fretCount]);
+    const searchMin = Math.max(0, rootPosition.fret - 4);
+    const searchMax = Math.min(fretCount, rootPosition.fret + 4);
+    return findNotePositions(
+      target.note, target.octave, searchMin, searchMax
+    ).filter(
+      (p) => !(p.string === rootPosition.string && p.fret === rootPosition.fret)
+    );
+  }, [target, rootPosition, fretCount]);
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
-      return [{
-        string: rootPosition.string,
-        fret: rootPosition.fret,
-        isPermanent: true,
-      }];
+      return [
+        {
+          string: rootPosition.string,
+          fret: rootPosition.fret,
+          isPermanent: true,
+        },
+      ];
     }
 
     const rootDot = {
@@ -159,7 +149,7 @@ export default function PlaceIntervalExercise() {
   }, [submitted, placedNotes]);
 
   const onClick = useCallback(
-    (pos) => {
+    pos => {
       if (submitted) return;
       if (equalsNote(rootPosition, pos)) return;
 
@@ -211,7 +201,9 @@ export default function PlaceIntervalExercise() {
       (c) => !placedNotes.some((p) => equalsNote(p, c))
     ).length;
 
-    if (wrongCount === 0 && missedCount === 0) return "All correct!";
+    if (wrongCount === 0 && missedCount === 0) {
+      return "All correct!";
+    }
     const parts = [];
     if (correctCount > 0) parts.push(`${correctCount} correct`);
     if (wrongCount > 0) parts.push(`${wrongCount} wrong`);
@@ -230,10 +222,12 @@ export default function PlaceIntervalExercise() {
     [fretCount]
   );
 
+  const intervalName = INTERVALS[intervalKey].name;
+
   return (
     <ExerciseLayout
-      title="Place major and perfect intervals"
-      prompt={<>Place each possible way to play the <strong>{direction ? `${direction} ` : ""}{interval.label}</strong> from the starting note.</>}
+      title="Identify interval notes"
+      prompt={<>Find the <strong>{direction} {intervalName}</strong></>}
       feedback={feedbackMessage}
       settings={
         <FretRangeControl
