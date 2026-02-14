@@ -29,6 +29,7 @@ function getIdFromHash() {
 
 function App() {
   const [activeId, setActiveId] = useState(getIdFromHash);
+  const [menuOpen, setMenuOpen] = useState(false);
   const ActiveComponent = exercises.find((e) => e.id === activeId).component;
 
   useEffect(() => {
@@ -39,25 +40,50 @@ function App() {
 
   const navigate = (id) => {
     window.location.hash = id;
+    setMenuOpen(false);
   };
 
   return <>
     <nav className="navbar" role="navigation" aria-label="main navigation">
       <div className="navbar-brand">
         <div className="px-5 is-flex is-align-items-center">Fretboard Workout</div>
+        <button
+          className={`navbar-burger${menuOpen ? ' is-active' : ''}`}
+          aria-label="menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div className={`navbar-menu is-hidden-desktop${menuOpen ? ' is-active' : ''}`}>
+        <div className="navbar-start">
+          {exercises.map((ex) => (
+            <a
+              key={ex.id}
+              href={`#${ex.id}`}
+              onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
+              className={`navbar-item${activeId === ex.id ? ' is-active' : ''}`}
+            >
+              {ex.name}
+            </a>
+          ))}
+        </div>
       </div>
     </nav>
     <div className="is-flex">
-      <aside className="menu p-5">
+      <aside className="menu p-5 is-hidden-touch">
         <p className="menu-label">Exercises</p>
         <ul className="menu-list">
           {exercises.map((ex) => (
-            <li>
+            <li key={ex.id}>
               <a
-                key={ex.id}
                 href={`#${ex.id}`}
                 onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
-                className={activeId === ex.id && 'is-active'}>
+                className={activeId === ex.id ? 'is-active' : undefined}>
                 {ex.name}
               </a>
             </li>
