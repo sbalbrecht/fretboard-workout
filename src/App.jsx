@@ -59,7 +59,7 @@ function App() {
           <span aria-hidden="true"></span>
         </button>
       </div>
-      <div className={`navbar-menu is-hidden-desktop${menuOpen ? ' is-active' : ''}`}>
+      <div className={`navbar-menu is-hidden-desktop${menuOpen ? ' is-active' : ''}`} style={{ position: 'absolute', width: '100%' }}>
         <div className="navbar-start">
           {exercises.map((ex) => (
             <a
