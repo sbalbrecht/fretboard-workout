@@ -90,7 +90,7 @@ function App() {
           ))}
         </ul>
       </aside>
-      <main className="p-4 container">
+      <main className="p-5 container">
         <ActiveComponent />
       </main>
     </div>

@@ -8,7 +8,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
   return (
     <div style={{ maxWidth: '960px' }}>
       <div className="is-flex is-justify-content-space-between is-align-items-center">
-        <h1 className="title mb-0">{title}</h1>
+        <h1 className="title mb-0 is-5 is-size-3-tablet">{title}</h1>
         <div className="is-flex is-align-items-center is-gap-1">
           {settings && (
             <button
