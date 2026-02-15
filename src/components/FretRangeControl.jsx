@@ -3,7 +3,7 @@ export default function FretRangeControl({ min, max, fretCount, onMinChange, onM
     <label>Generate exercises between frets</label>
     <div className="control">
       <input
-        class="input is-small"
+        className="input is-small"
         type="text"
         min={0}
         max={max}
