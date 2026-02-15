@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
@@ -18,7 +17,7 @@ export default function IdentifyNoteExercise() {
   const fretCount = 12;
 
   const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(12);
+  const [fretMax, setFretMax] = useState(fretCount);
   const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax));
   const [selectedNote, setSelectedNote] = useState(null);
   const [submitted, setSubmitted] = useState(false);
@@ -67,15 +66,6 @@ export default function IdentifyNoteExercise() {
       title="Identify the note"
       prompt={<>What note is on <strong>string {string}</strong>, <strong>fret {fret}</strong>?</>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
     >

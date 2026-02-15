@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
@@ -105,9 +104,7 @@ export default function IdentifyWholeHalfStepExercise() {
   }, [submitted, note1, note2, isCorrect]);
 
   const fretboardOptions = useMemo(
-    () => ({
-      fretCount
-    }),
+    () => ({ fretCount }),
     [fretCount]
   );
 
@@ -134,15 +131,6 @@ export default function IdentifyWholeHalfStepExercise() {
       title="Identify whole and half steps"
       prompt={<>Is this a <strong>Whole</strong> step or a <strong>Half</strong> step?</>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
     >

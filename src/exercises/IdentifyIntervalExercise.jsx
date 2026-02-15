@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
@@ -127,15 +126,6 @@ export default function IdentifyIntervalExercise() {
       title="Identify the interval"
       prompt={<>Identify the interval between the two notes by using the major scale counting method.</>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
     >

@@ -1,7 +1,6 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import {
   INTERVALS,
   getNoteAtFret,
@@ -225,15 +224,6 @@ export default function PlaceAugDimIntervalExercise() {
       title="Place augmented and diminished intervals"
       prompt={<>Place each possible <strong>{direction} {intervalName}</strong> within reach of the given note.</>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
       controls={

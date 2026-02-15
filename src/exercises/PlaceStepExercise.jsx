@@ -1,7 +1,6 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
@@ -64,8 +63,8 @@ export default function PlaceStepExercise() {
   const fretboardRef = useRef(null);
 
   const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() => generateExercise(1, 12, fretCount));
+  const [fretMax, setFretMax] = useState(fretCount);
+  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
   const [placedNote, setPlacedNote] = useState(null);
   const [selectedNote, setSelectedNote] = useState(null);
   const [submitted, setSubmitted] = useState(false);
@@ -225,15 +224,6 @@ export default function PlaceStepExercise() {
       title="Place whole and half steps"
       prompt={<>Place a <strong>{stepName}</strong> step <strong>{direction}</strong> on <strong>{stringLabel}</strong></>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
       controls={

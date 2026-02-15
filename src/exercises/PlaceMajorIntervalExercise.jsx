@@ -1,7 +1,6 @@
 import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import FretRangeControl from "../components/FretRangeControl";
 import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
 
 const INTERVAL_OPTIONS = [
@@ -231,15 +230,6 @@ export default function PlaceMajorIntervalExercise() {
       title="Place major and perfect intervals"
       prompt={<>Place each possible way to play the <strong>{direction ? `${direction} ` : ""}{interval.label}</strong> from the starting note.</>}
       feedback={feedbackMessage}
-      settings={
-        <FretRangeControl
-          min={fretMin}
-          max={fretMax}
-          fretCount={fretCount}
-          onMinChange={setFretMin}
-          onMaxChange={setFretMax}
-        />
-      }
       onNew={handleNew}
       onSubmit={handleSubmit}
       controls={
