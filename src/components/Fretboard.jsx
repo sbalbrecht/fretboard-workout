@@ -72,7 +72,7 @@ export const Fretboard = forwardRef(
         scaleFrets,
         highlightRadius: 5,
         highlightFill: 'PaleTurquoise',
-        crop: crop ?? false,
+        crop,
         ...(dotSize !== undefined && { dotSize }),
         ...(dotFill !== undefined && { dotFill }),
         ...(dotStrokeColor !== undefined && { dotStrokeColor }),
