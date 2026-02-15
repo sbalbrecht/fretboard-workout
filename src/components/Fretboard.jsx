@@ -100,7 +100,7 @@ export const Fretboard = forwardRef(
       const fretboard = new FretboardJS({
         el: containerRef.current,
         tuning,
-        fretCount: fretCount,
+        fretCount,
         showFretNumbers,
         scaleFrets,
         highlightRadius: 5,
@@ -122,27 +122,15 @@ export const Fretboard = forwardRef(
       fretboard.render();
       fretboardRef.current = fretboard;
 
-      if (onClick) {
-        fretboard.on("click", onClick);
-      }
-
-      if (onMouseMove) {
-        fretboard.on("mousemove", onMouseMove);
-      }
-
-      if (onMouseLeave) {
-        fretboard.on('mouseleave', onMouseLeave);
-      }
+      if (onClick) fretboard.on("click", onClick);
+      if (onMouseMove) fretboard.on("mousemove", onMouseMove);
+      if (onMouseLeave) fretboard.on('mouseleave', onMouseLeave);
 
       renderDots();
 
-      if (highlightAreas && highlightAreas.length > 0) {
-        fretboard.highlightAreas(...highlightAreas);
-      }
+      if (highlightAreas && highlightAreas.length > 0) fretboard.highlightAreas(...highlightAreas);
 
-      return () => {
-        fretboard.removeEventListeners();
-      };
+      return () => fretboard.removeEventListeners;
     }, [options, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas]);
 
     useEffect(() => {
