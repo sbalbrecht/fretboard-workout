@@ -59,7 +59,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 }
 
 export default function IdentifyWholeHalfStepExercise() {
-  const fretCount = 16;
+  const fretCount = 6;
 
   const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
@@ -106,11 +106,7 @@ export default function IdentifyWholeHalfStepExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
-      showFretNumbers: true,
-      dotText: (dot) => dot.text || "",
-      dotTextSize: 12,
-      width: 960,
+      fretCount
     }),
     [fretCount]
   );

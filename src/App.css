@@ -2,3 +2,13 @@ dfn {
   text-decoration: underline dashed;
   cursor: help;
 }
+
+.fretboard-html-wrapper {
+  max-width: 960px;
+}
+
+.fretboard-html-wrapper>svg {
+  width: 100%;
+  height: auto;
+  max-width: 960px;
+}

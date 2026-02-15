@@ -56,9 +56,9 @@ export const Fretboard = forwardRef(
         dotFill = defaultDotFill,
         dotStrokeColor = defaultDotStrokeColor,
         dotStrokeWidth,
-        dotText,
-        dotTextSize,
-        width,
+        dotText = dot => dot.text || '',
+        dotTextSize = 12,
+        width = 700,
         height,
         scaleFrets = false,
         font,
@@ -135,7 +135,7 @@ export const Fretboard = forwardRef(
       [renderDots]
     );
 
-    return <div ref={containerRef} className={className} />;
+    return <div ref={containerRef} className={className} style={{ overflowX: 'auto' }} />;
   }
 );
 

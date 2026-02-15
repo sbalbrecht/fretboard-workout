@@ -163,10 +163,6 @@ export default function FretNoteExercise() {
   const fretboardOptions = useMemo(
     () => ({
       fretCount,
-      showFretNumbers: true,
-      dotText: (dot) => dot.text || "",
-      dotTextSize: 12,
-      width: 960,
     }),
     [fretCount]
   );

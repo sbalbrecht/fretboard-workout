@@ -6,7 +6,7 @@ export default function ExerciseLayout({ title, prompt, settings, controls, feed
   const submitted = feedback !== null && feedback !== undefined;
 
   return (
-    <div style={{ maxWidth: '960px' }}>
+    <div>
       <div className="is-flex is-justify-content-space-between is-align-items-center">
         <h1 className="title mb-0 is-5 is-size-3-tablet">{title}</h1>
       </div>
