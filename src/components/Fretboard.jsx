@@ -10,25 +10,39 @@ import {
   GUITAR_TUNINGS,
 } from "@moonwave99/fretboard.js";
 
-function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
-  if (isCorrect) return "limegreen";
-  if (isWrong) return "tomato";
-  if (isMissed) return "orange";
-  if (isPermanent) return isRevealed ? "white" : "#222";
-  if (isPreview) return "lightgreen";
-  if (isRemovable) return "red";
-  return "DeepSkyBlue";
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function hsl(h, s, l, a = 1) {
+  return `hsl(${h}, ${s}, ${l}, ${a})`;
+}
+
+function hslPrimary(tint, alpha = 1) {
+  return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
+}
+
+function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+  if (isCorrect) return hslPrimary('success');
+  if (isWrong) return hslPrimary('danger');
+  if (isMissed) return hslPrimary('warning');
+  if (isPermanent) return hslPrimary('black');
+  if (isPreview) return hslPrimary('info', 0.35);
+  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
+  return hslPrimary('info');
 }
 
 function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isCorrect) return "green";
-  if (isWrong) return "darkred";
-  if (isMissed) return "OrangeRed";
-  if (isPermanent) return "#222";
-  if (isPreview) return "green";
-  if (isRemovable) return "darkred";
-  return "RoyalBlue";
+  if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
+  if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
+  if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
+  if (isPermanent) return hslPrimary('black');
+  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
+  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
+  return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
 }
+
+function defaultDotTextColor() { }
 
 const DESKTOP_PER_FRET = 60;
 const MOBILE_MIN_PER_FRET = 50;
@@ -81,7 +95,8 @@ export const Fretboard = forwardRef(
         showFretNumbers,
         scaleFrets,
         highlightRadius: 5,
-        highlightFill: 'PaleTurquoise',
+        highlightFill: hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-light-l')),
+        font: cssVar('--bulma-family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
         ...(dotFill !== undefined && { dotFill }),
