@@ -18,6 +18,8 @@ function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
 }
 
+const FRET_COUNT = 8;
+
 function findTargetPositions(targetAbs, rootString, rootFret, fretCount) {
   const MAX_FRET_DISTANCE = 4;
   const positions = [];
@@ -33,9 +35,9 @@ function findTargetPositions(targetAbs, rootString, rootFret, fretCount) {
   return positions;
 }
 
-function generateExercise(fretMin, fretMax, fretCount) {
+function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(fretMin, fretMax);
+  const fret = getRandomInt(0, FRET_COUNT);
   const root = getNoteAtFret(string, fret);
   const rootAbs = absoluteSemitone(root.note, root.octave);
 
@@ -45,7 +47,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
     for (const direction of directions) {
       const offset = direction === "descending" ? -interval.semitones : interval.semitones;
       const targetAbs = rootAbs + offset;
-      const positions = findTargetPositions(targetAbs, string, fret, fretCount);
+      const positions = findTargetPositions(targetAbs, string, fret, FRET_COUNT);
       if (positions.length > 0) {
         validChoices.push({ interval, direction });
       }
@@ -62,11 +64,8 @@ function generateExercise(fretMin, fretMax, fretCount) {
 
 export default function PlaceMajorIntervalExercise() {
   const fretboardRef = useRef(null);
-  const fretCount = 8;
 
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
@@ -82,8 +81,8 @@ export default function PlaceMajorIntervalExercise() {
     const rootAbs = absoluteSemitone(root.note, root.octave);
     const offset = direction === "descending" ? -interval.semitones : interval.semitones;
     const targetAbs = rootAbs + offset;
-    return findTargetPositions(targetAbs, rootPosition.string, rootPosition.fret, fretCount);
-  }, [root, interval, direction, rootPosition, fretCount]);
+    return findTargetPositions(targetAbs, rootPosition.string, rootPosition.fret, FRET_COUNT);
+  }, [root, interval, direction, rootPosition]);
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -197,7 +196,7 @@ export default function PlaceMajorIntervalExercise() {
     setPlacedNotes([]);
     setHoveredNote(null);
     setSubmitted(false);
-    setExercise(generateExercise(fretMin, fretMax, fretCount));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = useMemo(() => {
@@ -220,9 +219,9 @@ export default function PlaceMajorIntervalExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
+      fretCount: FRET_COUNT,
     }),
-    [fretCount]
+    []
   );
 
   return (

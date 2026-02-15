@@ -9,13 +9,15 @@ const stepOptions = [
   { value: "half", label: "Half" },
 ];
 
+const FRET_COUNT = 6;
+
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
 }
 
-function generateExercise(fretMin, fretMax, fretCount) {
+function generateExercise() {
   const string1 = getRandomInt(1, 6);
-  const fret1 = getRandomInt(fretMin, fretMax);
+  const fret1 = getRandomInt(0, FRET_COUNT);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
   const answer = isWhole ? "whole" : "half";
@@ -26,14 +28,14 @@ function generateExercise(fretMin, fretMax, fretCount) {
   const candidates = [];
 
   const fret2same = fret1 + semitones;
-  if (fret2same <= fretCount) {
+  if (fret2same <= FRET_COUNT) {
     candidates.push({ string: string1, fret: fret2same });
   }
 
   for (const s2 of [string1 - 1, string1 + 1]) {
     if (s2 < 1 || s2 > 6) continue;
     const scanMin = Math.max(0, fret1 - 5);
-    const scanMax = Math.min(fretCount, fret1 + 5);
+    const scanMax = Math.min(FRET_COUNT, fret1 + 5);
     for (let f = scanMin; f <= scanMax; f++) {
       if (s2 === string1 && f === fret1) continue;
       const n2 = getNoteAtFret(s2, f);
@@ -45,7 +47,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
   }
 
   if (candidates.length === 0) {
-    const fallbackFret = fret1 + semitones <= fretCount ? fret1 + semitones : fret1 - semitones;
+    const fallbackFret = fret1 + semitones <= FRET_COUNT ? fret1 + semitones : fret1 - semitones;
     candidates.push({ string: string1, fret: fallbackFret });
   }
 
@@ -58,11 +60,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 }
 
 export default function IdentifyWholeHalfStepExercise() {
-  const fretCount = 6;
-
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [submitted, setSubmitted] = useState(false);
   const [userAnswer, setUserAnswer] = useState(null);
 
@@ -104,8 +102,8 @@ export default function IdentifyWholeHalfStepExercise() {
   }, [submitted, note1, note2, isCorrect]);
 
   const fretboardOptions = useMemo(
-    () => ({ fretCount }),
-    [fretCount]
+    () => ({ fretCount: FRET_COUNT }),
+    []
   );
 
   const handleSubmit = () => {
@@ -116,7 +114,7 @@ export default function IdentifyWholeHalfStepExercise() {
   const handleNew = () => {
     setSubmitted(false);
     setUserAnswer(null);
-    setExercise(generateExercise(fretMin, fretMax, fretCount));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = submitted

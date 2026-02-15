@@ -16,14 +16,16 @@ const INTERVAL_OPTIONS = [
 ];
 const intervalOptions = INTERVAL_OPTIONS.map(({ name }) => ({ value: name, label: name }));
 
+const FRET_COUNT = 6;
+
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
 }
 
-function generateExercise(fretMin, fretMax, fretCount) {
+function generateExercise() {
   const MAX_FRET_DISTANCE = 4;
   const string1 = getRandomInt(1, 6);
-  const fret1 = getRandomInt(fretMin, fretMax);
+  const fret1 = getRandomInt(0, FRET_COUNT);
   const note1 = getNoteAtFret(string1, fret1);
   const abs1 = absoluteSemitone(note1.note, note1.octave);
 
@@ -36,7 +38,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
       const open2 = getNoteAtFret(s2, 0);
       const openAbs2 = absoluteSemitone(open2.note, open2.octave);
       const f2 = targetAbs - openAbs2;
-      if (f2 < 0 || f2 > fretCount) continue;
+      if (f2 < 0 || f2 > FRET_COUNT) continue;
       if (Math.abs(f2 - fret1) > MAX_FRET_DISTANCE) continue;
       if (s2 === string1 && f2 === fret1) continue;
       candidates.push({ interval, string: s2, fret: f2 });
@@ -53,11 +55,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 }
 
 export default function IdentifyIntervalExercise() {
-  const fretCount = 6;
-
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [submitted, setSubmitted] = useState(false);
   const [userAnswer, setUserAnswer] = useState(null);
 
@@ -99,9 +97,9 @@ export default function IdentifyIntervalExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
+      fretCount: FRET_COUNT,
     }),
-    [fretCount]
+    []
   );
 
   const handleSubmit = () => {
@@ -112,7 +110,7 @@ export default function IdentifyIntervalExercise() {
   const handleNew = () => {
     setSubmitted(false);
     setUserAnswer(null);
-    setExercise(generateExercise(fretMin, fretMax, fretCount));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = submitted

@@ -11,13 +11,14 @@ import {
 } from "../utils/music";
 
 const INTERVAL_KEYS = Object.keys(INTERVALS);
+const FRET_COUNT = 8;
 
-function generateExercise(fretMin, fretMax, fretCount) {
+function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(fretMin, fretMax);
+  const fret = getRandomInt(0, FRET_COUNT);
   const root = getNoteAtFret(string, fret);
   const searchMin = Math.max(0, fret - 4);
-  const searchMax = Math.min(fretCount, fret + 4);
+  const searchMax = Math.min(FRET_COUNT, fret + 4);
 
   const validChoices = [];
   for (const intervalKey of INTERVAL_KEYS) {
@@ -42,11 +43,8 @@ function generateExercise(fretMin, fretMax, fretCount) {
 
 export default function PlaceAugDimIntervalExercise() {
   const fretboardRef = useRef(null);
-  const fretCount = 9;
 
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
@@ -65,13 +63,13 @@ export default function PlaceAugDimIntervalExercise() {
 
   const correctPositions = useMemo(() => {
     const searchMin = Math.max(0, rootPosition.fret - 4);
-    const searchMax = Math.min(fretCount, rootPosition.fret + 4);
+    const searchMax = Math.min(FRET_COUNT, rootPosition.fret + 4);
     return findNotePositions(
       target.note, target.octave, searchMin, searchMax
     ).filter(
       (p) => !(p.string === rootPosition.string && p.fret === rootPosition.fret)
     );
-  }, [target, rootPosition, fretCount]);
+  }, [target, rootPosition]);
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -187,7 +185,7 @@ export default function PlaceAugDimIntervalExercise() {
     setPlacedNotes([]);
     setHoveredNote(null);
     setSubmitted(false);
-    setExercise(generateExercise(fretMin, fretMax, fretCount));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = useMemo(() => {
@@ -212,9 +210,9 @@ export default function PlaceAugDimIntervalExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
+      fretCount: FRET_COUNT,
     }),
-    [fretCount]
+    []
   );
 
   const intervalName = INTERVALS[intervalKey].name;

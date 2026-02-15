@@ -5,20 +5,17 @@ import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
 
 const noteOptions = NOTES.map((note) => ({ value: note, label: note }));
+const FRET_COUNT = 12;
 
-function generateExercise(fretMin, fretMax) {
+function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(fretMin, fretMax);
+  const fret = getRandomInt(0, FRET_COUNT);
   const { note } = getNoteAtFret(string, fret);
   return { string, fret, noteName: note };
 }
 
 export default function IdentifyNoteExercise() {
-  const fretCount = 12;
-
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [selectedNote, setSelectedNote] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -39,9 +36,9 @@ export default function IdentifyNoteExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
+      fretCount: FRET_COUNT,
     }),
-    [fretCount]
+    []
   );
 
   const handleSubmit = () => {
@@ -52,7 +49,7 @@ export default function IdentifyNoteExercise() {
   const handleNew = () => {
     setSelectedNote(null);
     setSubmitted(false);
-    setExercise(generateExercise(fretMin, fretMax));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = submitted

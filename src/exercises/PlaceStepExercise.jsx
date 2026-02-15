@@ -6,14 +6,16 @@ import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
+const FRET_COUNT = 12;
+
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
 }
 
-function generateExercise(fretMin, fretMax, fretCount) {
+function generateExercise() {
   const MAX_FRET_DISTANCE = 5;
   const string1 = getRandomInt(1, 6);
-  const fret1 = getRandomInt(fretMin, fretMax);
+  const fret1 = getRandomInt(0, FRET_COUNT);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
   const stepName = isWhole ? "whole" : "half";
@@ -28,7 +30,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 
     // Same string
     const sameFret = direction === "up" ? fret1 + semitones : fret1 - semitones;
-    if (sameFret >= 0 && sameFret <= fretCount) {
+    if (sameFret >= 0 && sameFret <= FRET_COUNT) {
       candidates.push({ string: string1, fret: sameFret, isSameString: true, direction });
     }
 
@@ -38,7 +40,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
       const open2 = getNoteAtFret(s2, 0);
       const openAbs2 = absoluteSemitone(open2.note, open2.octave);
       const f2 = targetAbs - openAbs2;
-      if (f2 >= 0 && f2 <= fretCount && Math.abs(f2 - fret1) <= MAX_FRET_DISTANCE) {
+      if (f2 >= 0 && f2 <= FRET_COUNT && Math.abs(f2 - fret1) <= MAX_FRET_DISTANCE) {
         candidates.push({ string: s2, fret: f2, isSameString: false, direction });
       }
     }
@@ -59,12 +61,9 @@ function generateExercise(fretMin, fretMax, fretCount) {
 }
 
 export default function PlaceStepExercise() {
-  const fretCount = 12;
   const fretboardRef = useRef(null);
 
-  const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(fretCount);
-  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
+  const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNote, setPlacedNote] = useState(null);
   const [selectedNote, setSelectedNote] = useState(null);
   const [submitted, setSubmitted] = useState(false);
@@ -195,7 +194,7 @@ export default function PlaceStepExercise() {
     setSelectedNote(null);
     setHoveredNote(null);
     setSubmitted(false);
-    setExercise(generateExercise(fretMin, fretMax, fretCount));
+    setExercise(generateExercise());
   };
 
   const feedbackMessage = useMemo(() => {
@@ -214,9 +213,9 @@ export default function PlaceStepExercise() {
 
   const fretboardOptions = useMemo(
     () => ({
-      fretCount,
+      fretCount: FRET_COUNT,
     }),
-    [fretCount]
+    []
   );
 
   return (
