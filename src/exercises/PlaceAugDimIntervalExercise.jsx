@@ -226,8 +226,8 @@ export default function PlaceAugDimIntervalExercise() {
 
   return (
     <ExerciseLayout
-      title="Identify interval notes"
-      prompt={<>Find the <strong>{direction} {intervalName}</strong></>}
+      title="Place augmented and diminished intervals"
+      prompt={<>Place each possible <strong>{direction} {intervalName}</strong> within reach of the given note.</>}
       feedback={feedbackMessage}
       settings={
         <FretRangeControl
