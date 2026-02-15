@@ -63,11 +63,11 @@ function generateExercise(fretMin, fretMax, fretCount) {
 
 export default function PlaceMajorIntervalExercise() {
   const fretboardRef = useRef(null);
-  const fretCount = 16;
+  const fretCount = 8;
 
   const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() => generateExercise(0, 12, fretCount));
+  const [fretMax, setFretMax] = useState(fretCount);
+  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);

@@ -15,11 +15,11 @@ function generateExercise(fretMin, fretMax) {
 }
 
 export default function IdentifyNoteExercise() {
-  const fretCount = 16;
+  const fretCount = 12;
 
   const [fretMin, setFretMin] = useState(0);
   const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() => generateExercise(1, 12));
+  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax));
   const [selectedNote, setSelectedNote] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 

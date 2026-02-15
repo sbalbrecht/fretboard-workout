@@ -13,7 +13,7 @@ import "./App.css";
 const exercises = [
   { id: "identify-note", name: "9. Identify the note", component: IdentifyNoteExercise },
   { id: "fret-notes", name: "10. Find notes on a fret", component: FretNoteExercise },
-  { id: "major-scale", name: "11. Find the major scale on a string", component: PlaceMajorScaleExercise },
+  { id: "major-scale", name: "11. Place the major scale on a string", component: PlaceMajorScaleExercise },
   { id: "whole-half-steps", name: "12. Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
   { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
   { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },

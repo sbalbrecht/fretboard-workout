@@ -62,8 +62,8 @@ export default function IdentifyWholeHalfStepExercise() {
   const fretCount = 6;
 
   const [fretMin, setFretMin] = useState(0);
-  const [fretMax, setFretMax] = useState(12);
-  const [exercise, setExercise] = useState(() => generateExercise(3, 12, fretCount));
+  const [fretMax, setFretMax] = useState(fretCount);
+  const [exercise, setExercise] = useState(() => generateExercise(fretMin, fretMax, fretCount));
   const [submitted, setSubmitted] = useState(false);
   const [userAnswer, setUserAnswer] = useState(null);
 

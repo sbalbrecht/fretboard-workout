@@ -60,7 +60,7 @@ function generateExercise(fretMin, fretMax, fretCount) {
 }
 
 export default function PlaceStepExercise() {
-  const fretCount = 16;
+  const fretCount = 12;
   const fretboardRef = useRef(null);
 
   const [fretMin, setFretMin] = useState(0);
