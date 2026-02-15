@@ -41,8 +41,16 @@ function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPr
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
   return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
 }
-
-function defaultDotTextColor() { }
+``
+function defaultDotFontColor({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
+  if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-invert-l'));
+  if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-invert-l'));
+  if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-invert-l'));
+  if (isPermanent) return hslPrimary(isRevealed ? 'white' : 'black');
+  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
+  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-invert-l'));
+  return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'));
+}
 
 const DESKTOP_PER_FRET = 60;
 const MOBILE_MIN_PER_FRET = 50;
@@ -58,6 +66,7 @@ export const Fretboard = forwardRef(
       if (!fretboardRef.current) return;
       const allDots = [...permanentNotes, ...dotsRef.current];
       fretboardRef.current.setDots(allDots).render();
+      fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
     }, [permanentNotes]);
 
     useEffect(() => {
@@ -95,6 +104,7 @@ export const Fretboard = forwardRef(
         showFretNumbers,
         scaleFrets,
         highlightRadius: 5,
+        highlightPadding: 11,
         highlightFill: hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-light-l')),
         font: cssVar('--bulma-family-primary'),
         crop,
