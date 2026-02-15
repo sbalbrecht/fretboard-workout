@@ -90,7 +90,7 @@ function App() {
           ))}
         </ul>
       </aside>
-      <main className="p-5 container">
+      <main className="p-5 container" style={{ maxWidth: '960px' }}>
         <ActiveComponent />
       </main>
     </div>

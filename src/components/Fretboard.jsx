@@ -30,6 +30,10 @@ function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPr
   return "RoyalBlue";
 }
 
+const DESKTOP_PER_FRET = 60;
+const MOBILE_MIN_PER_FRET = 50;
+const SVG_PER_FRET = 43.75; // 700 / 16
+
 export const Fretboard = forwardRef(
   ({ options = {}, permanentNotes = [], highlightAreas, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const containerRef = useRef(null);
@@ -58,11 +62,17 @@ export const Fretboard = forwardRef(
         dotStrokeWidth,
         dotText = dot => dot.text || '',
         dotTextSize = 12,
-        width = 700,
         height,
         scaleFrets = false,
         font,
       } = options;
+
+      const maxWidth = fretCount * DESKTOP_PER_FRET;
+      const minWidth = fretCount * MOBILE_MIN_PER_FRET;
+      const svgWidth = fretCount * SVG_PER_FRET;
+
+      containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
+      containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
 
       const fretboard = new FretboardJS({
         el: containerRef.current,
@@ -79,7 +89,7 @@ export const Fretboard = forwardRef(
         ...(dotStrokeWidth !== undefined && { dotStrokeWidth }),
         ...(dotText !== undefined && { dotText }),
         ...(dotTextSize !== undefined && { dotTextSize }),
-        ...(width !== undefined && { width }),
+        width: svgWidth,
         ...(height !== undefined && { height }),
         ...(font !== undefined && { font }),
       });
