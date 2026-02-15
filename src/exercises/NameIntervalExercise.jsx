@@ -22,7 +22,7 @@ const ABBREVIATIONS = [
   { semitones: 4, name: 'Major 3rd', symbol: '3' },
   { semitones: 5, name: 'Perfect 4th', symbol: '4' },
   { semitones: 6, name: 'Augmented 4th', symbol: '♯4' },
-  { semitones: 6, name: 'Diminished 5th', symbol: '𝄫5' },
+  { semitones: 6, name: 'Diminished 5th', symbol: '♭5' },
   { semitones: 7, name: 'Perfect 5th', symbol: '5' },
   { semitones: 8, name: 'Augmented 5th', symbol: '♯5' },
   { semitones: 8, name: 'Minor 6th', symbol: '♭6' },
