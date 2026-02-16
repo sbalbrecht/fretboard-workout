@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import useCssReady from "./hooks/useCssReady";
 import PlaceAugDimIntervalExercise from "./exercises/PlaceAugDimIntervalExercise";
 import IdentifyWholeHalfStepExercise from "./exercises/IdentifyWholeHalfStepExercise";
 import FretNoteExercise from "./exercises/FretNoteExercise";
@@ -29,6 +30,7 @@ function getIdFromHash() {
 }
 
 function App() {
+  const cssReady = useCssReady();
   const [activeId, setActiveId] = useState(getIdFromHash);
   const [menuOpen, setMenuOpen] = useState(false);
   const ActiveComponent = exercises.find((e) => e.id === activeId).component;
@@ -43,6 +45,8 @@ function App() {
     window.location.hash = id;
     setMenuOpen(false);
   };
+
+  if (!cssReady) return null;
 
   return <>
     <nav className="navbar" role="navigation" aria-label="main navigation">
