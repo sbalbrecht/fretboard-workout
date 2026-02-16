@@ -30,7 +30,7 @@ function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent
   if (isCorrect) return hslPrimary('success');
   if (isWrong) return hslPrimary('danger');
   if (isMissed) return hslPrimary('warning');
-  if (isPermanent) return hslPrimary('black');
+  if (isPermanent) return hslPrimary('text');
   if (isPreview) return hslPrimary('info', 0.35);
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
   return hslPrimary('info');
@@ -41,7 +41,7 @@ function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPe
   if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
   if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
   if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-  if (isPermanent) return hslPrimary('black');
+  if (isPermanent) return hsl(cssVar('--bulma-text-h'), cssVar('--bulma-text-s'), cssVar('--bulma-text-l'));
   if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
   return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
@@ -241,6 +241,7 @@ export const Fretboard = forwardRef(
       containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
       containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
 
+      const fretboardColor = hslPrimary('text');
       const fretboard = new FretboardJS({
         el: containerRef.current,
         tuning,
@@ -249,9 +250,13 @@ export const Fretboard = forwardRef(
         scaleFrets,
         highlightRadius: 5,
         highlightPadding: 12,
-        highlightStroke: hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-40-l')),
+        highlightStroke: hslPrimary('success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
+        fretNumbersColor: fretboardColor,
+        stringColor: fretboardColor,
+        fretColor: fretboardColor,
+        nutColor: fretboardColor,
         font: cssVar('--bulma-family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
