@@ -28,13 +28,13 @@ function hslPrimary(tint, alpha = 1) {
 
 function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
   if (isInvisible) return 'transparent';
-  if (isCorrect) return hslPrimary('success');
-  if (isWrong) return hslPrimary('danger');
-  if (isMissed) return hslPrimary('warning');
-  if (isPermanent) return hslPrimary('text');
+  if (isCorrect) return cssVar('--bulma-success');
+  if (isWrong) return cssVar('--bulma-danger');
+  if (isMissed) return cssVar('--bulma-warning');
+  if (isPermanent) return cssVar('--bulma-text');
   if (isPreview) return hslPrimary('info', 0.35);
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
-  return hslPrimary('info');
+  return cssVar('--bulma-info');
 }
 
 function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
@@ -93,10 +93,10 @@ function onThemeChange() {
   themeVersion++;
   themeListeners.forEach(fn => fn(themeVersion));
 }
-new MutationObserver(onThemeChange)
-  .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-window.matchMedia('(prefers-color-scheme: dark)')
-  .addEventListener('change', onThemeChange);
+new MutationObserver(onThemeChange).observe(
+  document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }
+);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onThemeChange);
 
 function useThemeKey() {
   const [key, setKey] = useState(themeVersion);
@@ -264,7 +264,7 @@ export const Fretboard = forwardRef(
       containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
       containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
 
-      const fretboardColor = hslPrimary('text');
+      const fretboardColor = cssVar('--bulma-text');
       const fretboard = new FretboardJS({
         el: containerRef.current,
         tuning,
@@ -273,13 +273,14 @@ export const Fretboard = forwardRef(
         scaleFrets,
         highlightRadius: 5,
         highlightPadding: 12,
-        highlightStroke: hslPrimary('success'),
+        highlightStroke: cssVar('--bulma-success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
         fretNumbersColor: fretboardColor,
         stringColor: fretboardColor,
         fretColor: fretboardColor,
         nutColor: fretboardColor,
+        middleFretColor: cssVar('--bulma-danger'),
         font: cssVar('--bulma-family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
