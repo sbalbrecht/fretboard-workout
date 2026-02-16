@@ -99,9 +99,10 @@ export const Fretboard = forwardRef(
 
     const applyWindowFixes = useCallback(() => {
       if (!fretboardRef.current || fretOffset === 0) return;
-      fretboardRef.current.wrapper.select('.nut').style('display', 'none');
-      fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text')
-        .text((_d, i) => `${i + 1 + fretOffset}`);
+      fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
+      fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
+        (_d, i) => `${i + 1 + fretOffset}`
+      );
     }, [fretOffset]);
 
     const renderDots = useCallback(() => {
