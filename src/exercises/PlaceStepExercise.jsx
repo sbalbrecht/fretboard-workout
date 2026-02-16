@@ -51,8 +51,7 @@ function generateExercise() {
 
   return {
     startPosition: { string: string1, fret: fret1 },
-    targetString: pick.string,
-    targetFret: pick.fret,
+    correctPosition: { string: pick.string, fret: pick.fret },
     targetNoteName: targetNote.note,
     stepName,
     direction: pick.direction,
@@ -69,7 +68,7 @@ export default function PlaceStepExercise() {
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
 
-  const { startPosition, targetString, targetFret, targetNoteName, stepName, direction, stringLabel } = exercise;
+  const { startPosition, correctPosition, targetNoteName, stepName, direction, stringLabel } = exercise;
 
   const permanentNotes = useMemo(() => {
     const startDot = {
@@ -90,7 +89,7 @@ export default function PlaceStepExercise() {
     const feedbackDots = [revealedStart];
 
     if (placedNote) {
-      const isPositionCorrect = placedNote.fret === targetFret;
+      const isPositionCorrect = placedNote.fret === correctPosition.fret && placedNote.string === correctPosition.string;
       feedbackDots.push({
         ...placedNote,
         text: getNoteAtFret(placedNote.string, placedNote.fret).note,
@@ -100,22 +99,22 @@ export default function PlaceStepExercise() {
     }
 
     // Show missed position if wrong or not placed
-    if (!placedNote || placedNote.fret !== targetFret) {
+    if (!placedNote || placedNote.fret !== correctPosition.fret || placedNote.string !== correctPosition.string) {
       feedbackDots.push({
-        string: targetString,
-        fret: targetFret,
+        string: correctPosition.string,
+        fret: correctPosition.fret,
         text: targetNoteName,
         isMissed: true,
       });
     }
 
     return feedbackDots;
-  }, [submitted, startPosition, placedNote, targetFret, targetString, targetNoteName]);
+  }, [submitted, startPosition, placedNote, correctPosition, targetNoteName]);
 
   const onMouseMove = useCallback(
     (note) => {
       if (submitted) return;
-      if (note.string !== targetString) {
+      if (note.string !== correctPosition.string) {
         const dots = placedNote ? [placedNote] : [];
         fretboardRef.current?.setDots(dots);
         setHoveredNote(null);
@@ -142,7 +141,7 @@ export default function PlaceStepExercise() {
       fretboardRef.current?.setDots(dots);
       setHoveredNote(newHoveredNote);
     },
-    [submitted, hoveredNote, targetString, startPosition, placedNote]
+    [submitted, hoveredNote, correctPosition, startPosition, placedNote]
   );
 
   const onMouseLeave = useCallback(() => {
@@ -155,7 +154,7 @@ export default function PlaceStepExercise() {
   const onClick = useCallback(
     (pos) => {
       if (submitted) return;
-      if (pos.string !== targetString) return;
+      if (pos.string !== correctPosition.string) return;
       if (equalsNote(startPosition, pos)) return;
 
       if (placedNote && equalsNote(placedNote, pos)) {
@@ -171,7 +170,7 @@ export default function PlaceStepExercise() {
         setHoveredNote(newHoveredNote);
       }
     },
-    [submitted, targetString, startPosition, placedNote]
+    [submitted, correctPosition, startPosition, placedNote]
   );
 
   const handleClear = () => {
@@ -200,22 +199,20 @@ export default function PlaceStepExercise() {
   const feedbackMessage = useMemo(() => {
     if (!submitted) return null;
 
-    const positionCorrect = placedNote && placedNote.fret === targetFret;
+    const positionCorrect = placedNote && placedNote.fret === correctPosition.fret && placedNote.string === correctPosition.string;
     const noteCorrect = selectedNote === targetNoteName;
 
     if (positionCorrect && noteCorrect) return "Correct!";
 
     const parts = [];
-    if (!positionCorrect) parts.push(`wrong position — the correct fret was ${targetFret}`);
+    if (!positionCorrect) parts.push(`wrong position — the correct fret was ${correctPosition.fret}`);
     if (!noteCorrect) parts.push(`wrong note name — it was ${targetNoteName}`);
     return parts.map((p, i) => (i === 0 ? p.charAt(0).toUpperCase() + p.slice(1) : p)).join("; ");
-  }, [submitted, placedNote, targetFret, selectedNote, targetNoteName]);
+  }, [submitted, placedNote, correctPosition, selectedNote, targetNoteName]);
 
-  const fretboardOptions = useMemo(
-    () => ({
-      fretCount: FRET_COUNT,
-    }),
-    []
+  const fretWindow = useMemo(
+    () => ({ dots: [startPosition, correctPosition] }),
+    [startPosition, correctPosition]
   );
 
   return (
@@ -231,8 +228,8 @@ export default function PlaceStepExercise() {
     >
       <Fretboard
         ref={fretboardRef}
-        options={fretboardOptions}
         permanentNotes={permanentNotes}
+        fretWindow={fretWindow}
         onClick={onClick}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}

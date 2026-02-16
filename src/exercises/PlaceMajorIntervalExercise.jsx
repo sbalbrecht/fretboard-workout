@@ -55,10 +55,14 @@ function generateExercise() {
   }
 
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
+  const offset = choice.direction === "descending" ? -choice.interval.semitones : choice.interval.semitones;
+  const correctPositions = findTargetPositions(rootAbs + offset, string, fret, FRET_COUNT);
   return {
     rootPosition: { string, fret },
+    rootNote: root.note,
     interval: choice.interval,
     direction: choice.direction,
+    correctPositions,
   };
 }
 
@@ -70,19 +74,7 @@ export default function PlaceMajorIntervalExercise() {
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
 
-  const { rootPosition, interval, direction } = exercise;
-
-  const root = useMemo(
-    () => getNoteAtFret(rootPosition.string, rootPosition.fret),
-    [rootPosition]
-  );
-
-  const correctPositions = useMemo(() => {
-    const rootAbs = absoluteSemitone(root.note, root.octave);
-    const offset = direction === "descending" ? -interval.semitones : interval.semitones;
-    const targetAbs = rootAbs + offset;
-    return findTargetPositions(targetAbs, rootPosition.string, rootPosition.fret, FRET_COUNT);
-  }, [root, interval, direction, rootPosition]);
+  const { rootPosition, rootNote, interval, direction, correctPositions } = exercise;
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -96,7 +88,7 @@ export default function PlaceMajorIntervalExercise() {
     const rootDot = {
       string: rootPosition.string,
       fret: rootPosition.fret,
-      text: root.note,
+      text: rootNote,
       isPermanent: true,
       isRevealed: true,
     };
@@ -125,7 +117,7 @@ export default function PlaceMajorIntervalExercise() {
     }
 
     return [rootDot, ...feedbackDots];
-  }, [submitted, rootPosition, root, placedNotes, correctPositions]);
+  }, [submitted, rootPosition, rootNote, placedNotes, correctPositions]);
 
   const onMouseMove = useCallback(
     (note) => {
@@ -217,11 +209,9 @@ export default function PlaceMajorIntervalExercise() {
     return parts.join(", ");
   }, [submitted, placedNotes, correctPositions]);
 
-  const fretboardOptions = useMemo(
-    () => ({
-      fretCount: FRET_COUNT,
-    }),
-    []
+  const fretWindow = useMemo(
+    () => ({ dots: [rootPosition, ...correctPositions] }),
+    [rootPosition, correctPositions]
   );
 
   return (
@@ -237,8 +227,8 @@ export default function PlaceMajorIntervalExercise() {
     >
       <Fretboard
         ref={fretboardRef}
-        options={fretboardOptions}
         permanentNotes={permanentNotes}
+        fretWindow={fretWindow}
         onClick={onClick}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}

@@ -34,10 +34,16 @@ function generateExercise() {
   }
 
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
+  const target = getIntervalNote(root.note, root.octave, choice.intervalKey, choice.direction);
+  const correctPositions = findNotePositions(
+    target.note, target.octave, searchMin, searchMax
+  ).filter((p) => !(p.string === string && p.fret === fret));
   return {
     rootPosition: { string, fret },
+    rootNote: root.note,
     intervalKey: choice.intervalKey,
     direction: choice.direction,
+    correctPositions,
   };
 }
 
@@ -49,27 +55,7 @@ export default function PlaceAugDimIntervalExercise() {
   const [submitted, setSubmitted] = useState(false);
   const [hoveredNote, setHoveredNote] = useState(null);
 
-  const { rootPosition, intervalKey, direction } = exercise;
-
-  const root = useMemo(
-    () => getNoteAtFret(rootPosition.string, rootPosition.fret),
-    [rootPosition]
-  );
-
-  const target = useMemo(
-    () => getIntervalNote(root.note, root.octave, intervalKey, direction),
-    [root, intervalKey, direction]
-  );
-
-  const correctPositions = useMemo(() => {
-    const searchMin = Math.max(0, rootPosition.fret - 4);
-    const searchMax = Math.min(FRET_COUNT, rootPosition.fret + 4);
-    return findNotePositions(
-      target.note, target.octave, searchMin, searchMax
-    ).filter(
-      (p) => !(p.string === rootPosition.string && p.fret === rootPosition.fret)
-    );
-  }, [target, rootPosition]);
+  const { rootPosition, rootNote, intervalKey, direction, correctPositions } = exercise;
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -85,7 +71,7 @@ export default function PlaceAugDimIntervalExercise() {
     const rootDot = {
       string: rootPosition.string,
       fret: rootPosition.fret,
-      text: root.note,
+      text: rootNote,
       isPermanent: true,
       isRevealed: true,
     };
@@ -114,7 +100,7 @@ export default function PlaceAugDimIntervalExercise() {
     }
 
     return [rootDot, ...feedbackDots];
-  }, [submitted, rootPosition, root, placedNotes, correctPositions]);
+  }, [submitted, rootPosition, rootNote, placedNotes, correctPositions]);
 
   const onMouseMove = useCallback(
     (note) => {
@@ -208,11 +194,9 @@ export default function PlaceAugDimIntervalExercise() {
     return parts.join(", ");
   }, [submitted, placedNotes, correctPositions]);
 
-  const fretboardOptions = useMemo(
-    () => ({
-      fretCount: FRET_COUNT,
-    }),
-    []
+  const fretWindow = useMemo(
+    () => ({ dots: [rootPosition, ...correctPositions] }),
+    [rootPosition, correctPositions]
   );
 
   const intervalName = INTERVALS[intervalKey].name;
@@ -230,8 +214,8 @@ export default function PlaceAugDimIntervalExercise() {
     >
       <Fretboard
         ref={fretboardRef}
-        options={fretboardOptions}
         permanentNotes={permanentNotes}
+        fretWindow={fretWindow}
         onClick={onClick}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}

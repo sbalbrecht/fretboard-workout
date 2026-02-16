@@ -1,5 +1,5 @@
 diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
-index 520cdbf..78635c2 100644
+index 520cdbf..80ab0bd 100644
 --- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
 +++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.cjs.js
 @@ -133,29 +133,33 @@ function getDimensions({ topPadding, bottomPadding, leftPadding, rightPadding, w
@@ -55,6 +55,24 @@ index 520cdbf..78635c2 100644
      }
      const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
      return foundDot || {
+@@ -826,13 +830,13 @@ class Fretboard {
+             .attr('x', ({ topLeft }) => `${positions[topLeft.string - 1][topLeft.fret - dotOffset].x - dotPercentSize / 2 - highlightPaddingPercentSize}%`)
+             .attr('rx', highlightRadius)
+             .attr('width', ({ topLeft, topRight }) => {
+-            const from = positions[topLeft.string - 1][topLeft.fret].x;
+-            const to = positions[topRight.string - 1][topRight.fret].x;
++            const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].x;
++            const to = positions[topRight.string - 1][topRight.fret - dotOffset].x;
+             return `${to - from + dotPercentSize + 2 * highlightPaddingPercentSize}%`;
+         })
+             .attr('height', ({ topLeft, bottomLeft }) => {
+-            const from = positions[topLeft.string - 1][topLeft.fret].y;
+-            const to = positions[bottomLeft.string - 1][bottomLeft.fret].y;
++            const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].y;
++            const to = positions[bottomLeft.string - 1][bottomLeft.fret - dotOffset].y;
+             return to - from + dotSize + 2 * highlightPadding;
+         })
+             .attr('stroke', highlightStroke)
 @@ -854,7 +858,7 @@ class Fretboard {
          if (this.handlers[eventName]) {
              this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);
@@ -65,7 +83,7 @@ index 520cdbf..78635c2 100644
                  stringsGroup,
                  strings,
 diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
-index 54f32a3..6379d4c 100644
+index 54f32a3..1da736c 100644
 --- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
 +++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.esm.js
 @@ -129,29 +129,33 @@ function getDimensions({ topPadding, bottomPadding, leftPadding, rightPadding, w
@@ -121,6 +139,24 @@ index 54f32a3..6379d4c 100644
      }
      const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
      return foundDot || {
+@@ -822,13 +826,13 @@ class Fretboard {
+             .attr('x', ({ topLeft }) => `${positions[topLeft.string - 1][topLeft.fret - dotOffset].x - dotPercentSize / 2 - highlightPaddingPercentSize}%`)
+             .attr('rx', highlightRadius)
+             .attr('width', ({ topLeft, topRight }) => {
+-            const from = positions[topLeft.string - 1][topLeft.fret].x;
+-            const to = positions[topRight.string - 1][topRight.fret].x;
++            const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].x;
++            const to = positions[topRight.string - 1][topRight.fret - dotOffset].x;
+             return `${to - from + dotPercentSize + 2 * highlightPaddingPercentSize}%`;
+         })
+             .attr('height', ({ topLeft, bottomLeft }) => {
+-            const from = positions[topLeft.string - 1][topLeft.fret].y;
+-            const to = positions[bottomLeft.string - 1][bottomLeft.fret].y;
++            const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].y;
++            const to = positions[bottomLeft.string - 1][bottomLeft.fret - dotOffset].y;
+             return to - from + dotSize + 2 * highlightPadding;
+         })
+             .attr('stroke', highlightStroke)
 @@ -850,7 +854,7 @@ class Fretboard {
          if (this.handlers[eventName]) {
              this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);
@@ -131,7 +167,7 @@ index 54f32a3..6379d4c 100644
                  stringsGroup,
                  strings,
 diff --git a/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js b/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
-index d2c0a74..c9d71f8 100644
+index d2c0a74..403b8cd 100644
 --- a/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
 +++ b/node_modules/@moonwave99/fretboard.js/dist/fretboard.umd.js
 @@ -1201,29 +1201,33 @@
@@ -187,6 +223,24 @@ index d2c0a74..c9d71f8 100644
          }
          const foundDot = dots.find(({ fret, string }) => fret === foundFret && string === foundString + 1);
          return foundDot || {
+@@ -2896,13 +2900,13 @@
+                 .attr('x', ({ topLeft }) => `${positions[topLeft.string - 1][topLeft.fret - dotOffset].x - dotPercentSize / 2 - highlightPaddingPercentSize}%`)
+                 .attr('rx', highlightRadius)
+                 .attr('width', ({ topLeft, topRight }) => {
+-                const from = positions[topLeft.string - 1][topLeft.fret].x;
+-                const to = positions[topRight.string - 1][topRight.fret].x;
++                const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].x;
++                const to = positions[topRight.string - 1][topRight.fret - dotOffset].x;
+                 return `${to - from + dotPercentSize + 2 * highlightPaddingPercentSize}%`;
+             })
+                 .attr('height', ({ topLeft, bottomLeft }) => {
+-                const from = positions[topLeft.string - 1][topLeft.fret].y;
+-                const to = positions[bottomLeft.string - 1][bottomLeft.fret].y;
++                const from = positions[topLeft.string - 1][topLeft.fret - dotOffset].y;
++                const to = positions[bottomLeft.string - 1][bottomLeft.fret - dotOffset].y;
+                 return to - from + dotSize + 2 * highlightPadding;
+             })
+                 .attr('stroke', highlightStroke)
 @@ -2924,7 +2928,7 @@
              if (this.handlers[eventName]) {
                  this.hoverDiv.removeEventListener(eventName, this.handlers[eventName]);

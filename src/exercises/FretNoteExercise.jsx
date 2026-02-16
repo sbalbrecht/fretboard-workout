@@ -26,7 +26,6 @@ function generateExercise() {
 }
 
 export default function FretNoteExercise() {
-  const fretCount = 12;
   const fretboardRef = useRef(null);
 
   const [exercise, setExercise] = useState(() => generateExercise());
@@ -160,11 +159,9 @@ export default function FretNoteExercise() {
     return parts.join(", ");
   }, [submitted, placedNotes, correctPositions]);
 
-  const fretboardOptions = useMemo(
-    () => ({
-      fretCount,
-    }),
-    [fretCount]
+  const fretWindow = useMemo(
+    () => ({ dots: correctPositions }),
+    [correctPositions]
   );
 
   return (
@@ -180,9 +177,9 @@ export default function FretNoteExercise() {
     >
       <Fretboard
         ref={fretboardRef}
-        options={fretboardOptions}
         permanentNotes={permanentNotes}
         highlightAreas={highlightAreas}
+        fretWindow={fretWindow}
         onClick={onClick}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}

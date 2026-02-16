@@ -34,11 +34,9 @@ export default function IdentifyNoteExercise() {
     }];
   }, [string, fret, noteName, submitted, isCorrect]);
 
-  const fretboardOptions = useMemo(
-    () => ({
-      fretCount: FRET_COUNT,
-    }),
-    []
+  const fretWindow = useMemo(
+    () => ({ dots: [{ string, fret }], minFrets: 5 }),
+    [string, fret]
   );
 
   const handleSubmit = () => {
@@ -66,7 +64,7 @@ export default function IdentifyNoteExercise() {
       onNew={handleNew}
       onSubmit={handleSubmit}
     >
-      <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
+      <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 
       <div className="field">
         <label className="label">Select the note's name</label>

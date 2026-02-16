@@ -4,6 +4,7 @@ import {
   useImperativeHandle,
   forwardRef,
   useCallback,
+  useMemo,
 } from "react";
 import {
   Fretboard as FretboardJS,
@@ -22,7 +23,8 @@ function hslPrimary(tint, alpha = 1) {
   return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
 }
 
-function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+  if (isInvisible) return 'transparent';
   if (isCorrect) return hslPrimary('success');
   if (isWrong) return hslPrimary('danger');
   if (isMissed) return hslPrimary('warning');
@@ -32,7 +34,8 @@ function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isPreview, 
   return hslPrimary('info');
 }
 
-function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
+  if (isInvisible) return 'transparent';
   if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
   if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
   if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
@@ -41,8 +44,9 @@ function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPr
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
   return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
 }
-``
-function defaultDotFontColor({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
+
+function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
+  if (isInvisible) return 'transparent';
   if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-invert-l'));
   if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-invert-l'));
   if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-invert-l'));
@@ -56,18 +60,60 @@ const DESKTOP_PER_FRET = 60;
 const MOBILE_MIN_PER_FRET = 50;
 const SVG_PER_FRET = 43.75; // 700 / 16
 
+function computeFretWindow(fretWindow, highlightAreas) {
+  if (!fretWindow) return null;
+
+  const allFrets = [
+    ...fretWindow.dots.map(d => d.fret),
+    ...(highlightAreas || []).flatMap(area => area.map(d => d.fret)),
+  ];
+
+  if (allFrets.length === 0) return null;
+
+  const minFret = Math.min(...allFrets);
+  const maxFret = Math.max(...allFrets);
+  const inferredCount = maxFret - minFret + 1;
+
+  const minFrets = fretWindow.minFrets ?? 5;
+  const visibleFretCount = Math.max(inferredCount, minFrets);
+
+  const extraFrets = visibleFretCount - inferredCount;
+  const leftPad = Math.floor(extraFrets / 2);
+  const startFret = Math.max(0, minFret - leftPad - 1);
+
+  return { startFret, visibleFretCount };
+}
+
 export const Fretboard = forwardRef(
-  ({ options = {}, permanentNotes = [], highlightAreas, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const containerRef = useRef(null);
     const fretboardRef = useRef(null);
     const dotsRef = useRef([]);
 
+    const windowInfo = useMemo(
+      () => computeFretWindow(fretWindow, highlightAreas),
+      [fretWindow, highlightAreas]
+    );
+
+    const fretOffset = windowInfo ? windowInfo.startFret : 0;
+
+    const applyWindowFixes = useCallback(() => {
+      if (!fretboardRef.current || fretOffset === 0) return;
+      fretboardRef.current.wrapper.select('.nut').style('display', 'none');
+      fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text')
+        .text((_d, i) => `${i + 1 + fretOffset}`);
+    }, [fretOffset]);
+
     const renderDots = useCallback(() => {
       if (!fretboardRef.current) return;
       const allDots = [...permanentNotes, ...dotsRef.current];
-      fretboardRef.current.setDots(allDots).render();
+      const transformedDots = fretOffset > 0
+        ? allDots.map(d => ({ ...d, fret: d.fret - fretOffset }))
+        : allDots;
+      fretboardRef.current.setDots(transformedDots).render();
       fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
-    }, [permanentNotes]);
+      applyWindowFixes();
+    }, [permanentNotes, fretOffset, applyWindowFixes]);
 
     useEffect(() => {
       if (!containerRef.current) return;
@@ -76,8 +122,8 @@ export const Fretboard = forwardRef(
 
       const {
         tuning = GUITAR_TUNINGS.default,
-        fretCount = 15,
-        crop = false,
+        fretCount: optionsFretCount = 15,
+        crop: optionsCrop = false,
         showFretNumbers = true,
         dotSize,
         dotFill = defaultDotFill,
@@ -89,6 +135,9 @@ export const Fretboard = forwardRef(
         scaleFrets = false,
         font,
       } = options;
+
+      const fretCount = windowInfo ? windowInfo.visibleFretCount : optionsFretCount;
+      const crop = windowInfo ? false : optionsCrop;
 
       const maxWidth = fretCount * DESKTOP_PER_FRET;
       const minWidth = fretCount * MOBILE_MIN_PER_FRET;
@@ -122,16 +171,29 @@ export const Fretboard = forwardRef(
       fretboard.render();
       fretboardRef.current = fretboard;
 
-      if (onClick) fretboard.on("click", onClick);
-      if (onMouseMove) fretboard.on("mousemove", onMouseMove);
-      if (onMouseLeave) fretboard.on('mouseleave', onMouseLeave);
+      if (onClick) {
+        fretboard.on("click", (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
+      }
+      if (onMouseMove) {
+        fretboard.on("mousemove", (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
+      }
+      if (onMouseLeave) {
+        fretboard.on("mouseleave", (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
+      }
 
       renderDots();
 
-      if (highlightAreas && highlightAreas.length > 0) fretboard.highlightAreas(...highlightAreas);
+      if (highlightAreas && highlightAreas.length > 0) {
+        const transformedAreas = fretOffset > 0
+          ? highlightAreas.map(area => area.map(d => ({ ...d, fret: d.fret - fretOffset })))
+          : highlightAreas;
+        fretboard.highlightAreas(...transformedAreas);
+      }
+
+      applyWindowFixes();
 
       return () => fretboard.removeEventListeners;
-    }, [options, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas]);
+    }, [options, windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes]);
 
     useEffect(() => {
       renderDots();
@@ -152,7 +214,7 @@ export const Fretboard = forwardRef(
           dotsRef.current = [];
           renderDots();
         },
-        getDots: () => [...dotsRef.current],
+        getDots: () => dotsRef.current,
         getFretboard: () => fretboardRef.current,
       }),
       [renderDots]

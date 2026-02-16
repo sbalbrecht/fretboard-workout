@@ -101,9 +101,9 @@ export default function IdentifyWholeHalfStepExercise() {
     ];
   }, [submitted, note1, note2, isCorrect]);
 
-  const fretboardOptions = useMemo(
-    () => ({ fretCount: FRET_COUNT }),
-    []
+  const fretWindow = useMemo(
+    () => ({ dots: [note1, note2] }),
+    [note1, note2]
   );
 
   const handleSubmit = () => {
@@ -132,7 +132,7 @@ export default function IdentifyWholeHalfStepExercise() {
       onNew={handleNew}
       onSubmit={handleSubmit}
     >
-      <Fretboard options={fretboardOptions} permanentNotes={permanentNotes} />
+      <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 
       <div className="field">
         <label className="label">Select the step</label>
