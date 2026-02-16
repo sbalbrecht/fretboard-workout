@@ -10,6 +10,7 @@ import {
   Fretboard as FretboardJS,
   GUITAR_TUNINGS,
 } from "@moonwave99/fretboard.js";
+import { canHover } from "../utils/device";
 
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -177,10 +178,10 @@ export const Fretboard = forwardRef(
       if (onClick) {
         fretboard.on("click", (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
       }
-      if (onMouseMove) {
+      if (onMouseMove && canHover) {
         fretboard.on("mousemove", (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
       }
-      if (onMouseLeave) {
+      if (onMouseLeave && canHover) {
         fretboard.on("mouseleave", (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
       }
 

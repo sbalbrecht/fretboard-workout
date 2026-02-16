@@ -9,6 +9,7 @@ import {
   getRandomInt,
   equalsNote,
 } from "../utils/music";
+import { canHover } from "../utils/device";
 
 const INTERVAL_KEYS = Object.keys(INTERVALS);
 const FRET_COUNT = 8;
@@ -137,17 +138,25 @@ export default function PlaceAugDimIntervalExercise() {
       if (equalsNote(rootPosition, pos)) return;
 
       if (placedNotes.find((p) => equalsNote(p, pos))) {
-        const newNote = { ...pos, isPreview: true };
         const updatedNotes = placedNotes.filter((p) => !equalsNote(p, pos));
-        fretboardRef.current?.setDots([...updatedNotes, newNote]);
+        if (canHover) {
+          const previewNote = { ...pos, isPreview: true };
+          fretboardRef.current?.setDots([...updatedNotes, previewNote]);
+          setHoveredNote(previewNote);
+        } else {
+          fretboardRef.current?.setDots(updatedNotes);
+        }
         setPlacedNotes(updatedNotes);
-        setHoveredNote(newNote);
       } else {
         const newNote = { ...pos };
-        const newHoveredNote = { ...pos, isRemovable: true };
-        fretboardRef.current?.addDots([newNote, newHoveredNote]);
+        if (canHover) {
+          const hoverNote = { ...pos, isRemovable: true };
+          fretboardRef.current?.addDots([newNote, hoverNote]);
+          setHoveredNote(hoverNote);
+        } else {
+          fretboardRef.current?.addDots([newNote]);
+        }
         setPlacedNotes((prev) => [...prev, newNote]);
-        setHoveredNote(newHoveredNote);
       }
     },
     [submitted, rootPosition, placedNotes]

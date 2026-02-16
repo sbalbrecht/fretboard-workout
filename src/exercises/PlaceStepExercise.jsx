@@ -2,6 +2,7 @@ import { useRef, useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import { canHover } from "../utils/device";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
@@ -158,16 +159,24 @@ export default function PlaceStepExercise() {
       if (equalsNote(startPosition, pos)) return;
 
       if (placedNote && equalsNote(placedNote, pos)) {
-        const newHoveredNote = { ...pos, isPreview: true };
-        fretboardRef.current?.setDots([newHoveredNote]);
+        if (canHover) {
+          const previewNote = { ...pos, isPreview: true };
+          fretboardRef.current?.setDots([previewNote]);
+          setHoveredNote(previewNote);
+        } else {
+          fretboardRef.current?.setDots([]);
+        }
         setPlacedNote(null);
-        setHoveredNote(newHoveredNote);
       } else {
         const newNote = { ...pos };
-        const newHoveredNote = { ...pos, isRemovable: true };
-        fretboardRef.current?.setDots([newNote, newHoveredNote]);
+        if (canHover) {
+          const hoverNote = { ...pos, isRemovable: true };
+          fretboardRef.current?.setDots([newNote, hoverNote]);
+          setHoveredNote(hoverNote);
+        } else {
+          fretboardRef.current?.setDots([newNote]);
+        }
         setPlacedNote(newNote);
-        setHoveredNote(newHoveredNote);
       }
     },
     [submitted, correctPosition, startPosition, placedNote]
