@@ -8,6 +8,7 @@ import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
 import PlaceMajorIntervalExercise from "./exercises/PlaceMajorIntervalExercise";
 import NameIntervalExercise from "./exercises/NameIntervalExercise";
+import ThemeSelector from "./components/ThemeSelector";
 import "./App.css";
 
 const exercises = [
@@ -46,7 +47,10 @@ function App() {
   return <>
     <nav className="navbar" role="navigation" aria-label="main navigation">
       <div className="navbar-brand">
-        <div className="px-5 is-flex is-align-items-center">Fretboard Workout</div>
+        <div className="pl-5 pr-0 is-flex is-align-items-center">Fretboard Workout</div>
+        <div className="navbar-item">
+          <ThemeSelector />
+        </div>
         <button
           className={`navbar-burger${menuOpen ? ' is-active' : ''}`}
           aria-label="menu"
