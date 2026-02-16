@@ -56,7 +56,7 @@ function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPerm
   if (isPermanent) return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
   if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
   if (isRemovable) cssVar('--bulma-danger-invert');
-  return cssVar('--bulma-info-invert-l');
+  return cssVar('--bulma-info-invert');
 }
 
 const DESKTOP_PER_FRET = 60;
