@@ -1,8 +1,7 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import { getNoteAtFret, getRandomInt, equalsNote, getMajorScaleNoteNames, preferredScaleRoot } from "../utils/music";
-import { canHover } from "../utils/device";
 
 const MAJOR_SCALE_SEMITONES = [2, 4, 5, 7, 9, 11, 12];
 
@@ -37,14 +36,17 @@ function generateExercise() {
 
 export default function PlaceMajorScaleExercise() {
   const fretCount = 16;
-  const fretboardRef = useRef(null);
 
   const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
-  const [hoveredNote, setHoveredNote] = useState(null);
 
   const { rootPosition, rootNote, correctPositions, fretToScaleName } = exercise;
+
+  const canPlace = useCallback(
+    (pos) => pos.string === rootPosition.string && !equalsNote(rootPosition, pos),
+    [rootPosition]
+  );
 
   const permanentNotes = useMemo(() => {
     if (!submitted) {
@@ -92,88 +94,17 @@ export default function PlaceMajorScaleExercise() {
     return [rootDot, ...feedbackDots];
   }, [submitted, rootPosition, rootNote, placedNotes, correctPositions, fretToScaleName]);
 
-  const onMouseMove = useCallback(
-    (note) => {
-      if (submitted) return;
-      if (note.string !== rootPosition.string) {
-        fretboardRef.current?.setDots(placedNotes);
-        setHoveredNote(null);
-        return;
-      }
-      if (equalsNote(rootPosition, note)) {
-        fretboardRef.current?.setDots(placedNotes);
-        setHoveredNote(null);
-        return;
-      }
-      if (equalsNote(hoveredNote, note)) return;
-
-      const isPlacedNote = placedNotes.some((p) => equalsNote(p, note));
-      const newHoveredNote = {
-        fret: note.fret,
-        string: note.string,
-        isRemovable: isPlacedNote,
-        isPreview: !isPlacedNote,
-      };
-      fretboardRef.current?.setDots([...placedNotes, newHoveredNote]);
-      setHoveredNote(newHoveredNote);
-    },
-    [submitted, hoveredNote, rootPosition, placedNotes]
-  );
-
-  const onMouseLeave = useCallback(() => {
-    if (submitted) return;
-    fretboardRef.current?.setDots(placedNotes);
-    setHoveredNote(null);
-  }, [submitted, placedNotes]);
-
-  const onClick = useCallback(
-    (pos) => {
-      if (submitted) return;
-      if (pos.string !== rootPosition.string) return;
-      if (equalsNote(rootPosition, pos)) return;
-
-      if (placedNotes.find((p) => equalsNote(p, pos))) {
-        const updatedNotes = placedNotes.filter((p) => !equalsNote(p, pos));
-        if (canHover) {
-          const previewNote = { ...pos, isPreview: true };
-          fretboardRef.current?.setDots([...updatedNotes, previewNote]);
-          setHoveredNote(previewNote);
-        } else {
-          fretboardRef.current?.setDots(updatedNotes);
-        }
-        setPlacedNotes(updatedNotes);
-      } else {
-        const newNote = { ...pos };
-        if (canHover) {
-          const hoverNote = { ...pos, isRemovable: true };
-          fretboardRef.current?.addDots([newNote, hoverNote]);
-          setHoveredNote(hoverNote);
-        } else {
-          fretboardRef.current?.addDots([newNote]);
-        }
-        setPlacedNotes((prev) => [...prev, newNote]);
-      }
-    },
-    [submitted, rootPosition, placedNotes]
-  );
-
   const handleClear = () => {
-    fretboardRef.current?.clear();
     setPlacedNotes([]);
-    setHoveredNote(null);
   };
 
   const handleSubmit = () => {
     if (placedNotes.length === 0) return;
-    fretboardRef.current?.clear();
-    setHoveredNote(null);
     setSubmitted(true);
   };
 
   const handleNew = () => {
-    fretboardRef.current?.clear();
     setPlacedNotes([]);
-    setHoveredNote(null);
     setSubmitted(false);
     setExercise(generateExercise());
   };
@@ -216,12 +147,15 @@ export default function PlaceMajorScaleExercise() {
       }
     >
       <Fretboard
-        ref={fretboardRef}
         options={fretboardOptions}
         permanentNotes={permanentNotes}
-        onClick={onClick}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
+        interactive={{
+          multi: true,
+          canPlace,
+          placedNotes,
+          onPlacedNotesChange: setPlacedNotes,
+          submitted,
+        }}
       />
     </ExerciseLayout>
   );

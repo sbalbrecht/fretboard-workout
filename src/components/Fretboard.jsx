@@ -11,6 +11,7 @@ import {
   GUITAR_TUNINGS,
 } from "@moonwave99/fretboard.js";
 import { canHover } from "../utils/device";
+import { equalsNote } from "../utils/music";
 
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -86,10 +87,16 @@ function computeFretWindow(fretWindow, highlightAreas) {
 }
 
 export const Fretboard = forwardRef(
-  ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const containerRef = useRef(null);
     const fretboardRef = useRef(null);
     const dotsRef = useRef([]);
+
+    // Refs for interactive mode — allow stable d3 handlers to read latest values
+    const interactiveRef = useRef(interactive);
+    interactiveRef.current = interactive;
+    const hoveredNoteRef = useRef(null);
+    const renderRef = useRef(null);
 
     const windowInfo = useMemo(
       () => computeFretWindow(fretWindow, highlightAreas),
@@ -116,6 +123,97 @@ export const Fretboard = forwardRef(
       fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
       applyWindowFixes();
     }, [permanentNotes, fretOffset, applyWindowFixes]);
+
+    // Keep renderRef in sync so stable handlers can call the latest renderDots
+    renderRef.current = renderDots;
+
+    // Sync dotsRef when exercise externally changes placedNotes or submitted
+    useEffect(() => {
+      if (!interactive) return;
+      if (interactive.submitted) {
+        hoveredNoteRef.current = null;
+        dotsRef.current = [];
+      } else {
+        const hover = hoveredNoteRef.current;
+        dotsRef.current = hover
+          ? [...interactive.placedNotes, hover]
+          : [...interactive.placedNotes];
+      }
+      renderDots();
+    }, [interactive?.placedNotes, interactive?.submitted, renderDots]);
+
+    // Internal handlers for interactive mode — read from refs for stability
+    function handleInteractiveMove(pos) {
+      const ctx = interactiveRef.current;
+      if (!ctx || ctx.submitted) return;
+      if (ctx.canPlace && !ctx.canPlace(pos)) {
+        if (hoveredNoteRef.current) {
+          hoveredNoteRef.current = null;
+          dotsRef.current = [...ctx.placedNotes];
+          renderRef.current();
+        }
+        return;
+      }
+      if (equalsNote(hoveredNoteRef.current, pos)) return;
+
+      const isPlaced = ctx.placedNotes.some(p => equalsNote(p, pos));
+      const hover = {
+        fret: pos.fret,
+        string: pos.string,
+        isRemovable: isPlaced,
+        isPreview: !isPlaced,
+      };
+      hoveredNoteRef.current = hover;
+      dotsRef.current = [...ctx.placedNotes, hover];
+      renderRef.current();
+    }
+
+    function handleInteractiveLeave() {
+      const ctx = interactiveRef.current;
+      if (!ctx || ctx.submitted) return;
+      hoveredNoteRef.current = null;
+      dotsRef.current = [...ctx.placedNotes];
+      renderRef.current();
+    }
+
+    function handleInteractiveClick(pos) {
+      const ctx = interactiveRef.current;
+      if (!ctx || ctx.submitted) return;
+      if (ctx.canPlace && !ctx.canPlace(pos)) return;
+
+      const existing = ctx.placedNotes.find(p => equalsNote(p, pos));
+      let updated;
+
+      if (existing) {
+        updated = ctx.multi
+          ? ctx.placedNotes.filter(p => !equalsNote(p, pos))
+          : [];
+        if (canHover) {
+          const hover = { ...pos, isPreview: true };
+          hoveredNoteRef.current = hover;
+          dotsRef.current = [...updated, hover];
+        } else {
+          hoveredNoteRef.current = null;
+          dotsRef.current = [...updated];
+        }
+      } else {
+        const newNote = { ...pos };
+        updated = ctx.multi
+          ? [...ctx.placedNotes, newNote]
+          : [newNote];
+        if (canHover) {
+          const hover = { ...pos, isRemovable: true };
+          hoveredNoteRef.current = hover;
+          dotsRef.current = [...updated, hover];
+        } else {
+          hoveredNoteRef.current = null;
+          dotsRef.current = [...updated];
+        }
+      }
+
+      renderRef.current();
+      ctx.onPlacedNotesChange(updated);
+    }
 
     useEffect(() => {
       if (!containerRef.current) return;
@@ -175,14 +273,23 @@ export const Fretboard = forwardRef(
       fretboard.render();
       fretboardRef.current = fretboard;
 
-      if (onClick) {
-        fretboard.on("click", (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
-      }
-      if (onMouseMove && canHover) {
-        fretboard.on("mousemove", (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
-      }
-      if (onMouseLeave && canHover) {
-        fretboard.on("mouseleave", (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
+      const isInteractive = !!interactiveRef.current;
+      if (isInteractive) {
+        fretboard.on("click", (pos) => handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset }));
+        if (canHover) {
+          fretboard.on("mousemove", (pos) => handleInteractiveMove({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on("mouseleave", () => handleInteractiveLeave());
+        }
+      } else {
+        if (onClick) {
+          fretboard.on("click", (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
+        }
+        if (onMouseMove && canHover) {
+          fretboard.on("mousemove", (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
+        }
+        if (onMouseLeave && canHover) {
+          fretboard.on("mouseleave", (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
+        }
       }
 
       renderDots();

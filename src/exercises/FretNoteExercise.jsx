@@ -1,8 +1,7 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import { getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
-import { canHover } from "../utils/device";
 
 function generateExercise() {
   const fret = getRandomInt(1, 12);
@@ -27,14 +26,16 @@ function generateExercise() {
 }
 
 export default function FretNoteExercise() {
-  const fretboardRef = useRef(null);
-
   const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
-  const [hoveredNote, setHoveredNote] = useState(null);
 
   const { fret, noteName, correctPositions } = exercise;
+
+  const canPlace = useCallback(
+    (pos) => pos.fret === fret,
+    [fret]
+  );
 
   const highlightAreas = useMemo(
     () => [[{ string: 1, fret }, { string: 6, fret }]],
@@ -70,82 +71,17 @@ export default function FretNoteExercise() {
     return feedbackDots;
   }, [submitted, placedNotes, correctPositions]);
 
-  const onMouseMove = useCallback(
-    (note) => {
-      if (submitted) return;
-      if (note.fret !== fret) {
-        fretboardRef.current?.setDots(placedNotes);
-        setHoveredNote(null);
-        return;
-      }
-      if (equalsNote(hoveredNote, note)) return;
-
-      const isPlacedNote = placedNotes.some((p) => equalsNote(p, note));
-      const newHoveredNote = {
-        fret: note.fret,
-        string: note.string,
-        isRemovable: isPlacedNote,
-        isPreview: !isPlacedNote,
-      };
-      fretboardRef.current?.setDots([...placedNotes, newHoveredNote]);
-      setHoveredNote(newHoveredNote);
-    },
-    [submitted, hoveredNote, fret, placedNotes]
-  );
-
-  const onMouseLeave = useCallback(() => {
-    if (submitted) return;
-    fretboardRef.current?.setDots(placedNotes);
-    setHoveredNote(null);
-  }, [submitted, placedNotes]);
-
-  const onClick = useCallback(
-    (pos) => {
-      if (submitted) return;
-      if (pos.fret !== fret) return;
-
-      if (placedNotes.find((p) => equalsNote(p, pos))) {
-        const updatedNotes = placedNotes.filter((p) => !equalsNote(p, pos));
-        if (canHover) {
-          const previewNote = { ...pos, isPreview: true };
-          fretboardRef.current?.setDots([...updatedNotes, previewNote]);
-          setHoveredNote(previewNote);
-        } else {
-          fretboardRef.current?.setDots(updatedNotes);
-        }
-        setPlacedNotes(updatedNotes);
-      } else {
-        const newNote = { ...pos };
-        if (canHover) {
-          const hoverNote = { ...pos, isRemovable: true };
-          fretboardRef.current?.addDots([newNote, hoverNote]);
-          setHoveredNote(hoverNote);
-        } else {
-          fretboardRef.current?.addDots([newNote]);
-        }
-        setPlacedNotes((prev) => [...prev, newNote]);
-      }
-    },
-    [submitted, fret, placedNotes]
-  );
-
   const handleClear = () => {
-    fretboardRef.current?.clear();
     setPlacedNotes([]);
-    setHoveredNote(null);
   };
 
   const handleSubmit = () => {
     if (placedNotes.length === 0) return;
-    fretboardRef.current?.clear();
-    setHoveredNote(null);
     setSubmitted(true);
   };
 
   const handleNew = () => {
-    fretboardRef.current?.clear();
     setPlacedNotes([]);
-    setHoveredNote(null);
     setSubmitted(false);
     setExercise(generateExercise());
   };
@@ -185,13 +121,16 @@ export default function FretNoteExercise() {
       }
     >
       <Fretboard
-        ref={fretboardRef}
         permanentNotes={permanentNotes}
         highlightAreas={highlightAreas}
         fretWindow={fretWindow}
-        onClick={onClick}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
+        interactive={{
+          multi: true,
+          canPlace,
+          placedNotes,
+          onPlacedNotesChange: setPlacedNotes,
+          submitted,
+        }}
       />
     </ExerciseLayout>
   );
