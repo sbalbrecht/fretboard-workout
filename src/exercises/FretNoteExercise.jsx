@@ -71,21 +71,6 @@ export default function FretNoteExercise() {
     return feedbackDots;
   }, [submitted, placedNotes, correctPositions]);
 
-  const handleClear = () => {
-    setPlacedNotes([]);
-  };
-
-  const handleSubmit = () => {
-    if (placedNotes.length === 0) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setPlacedNotes([]);
-    setSubmitted(false);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = useMemo(() => {
     if (!submitted) return null;
     const correctCount = placedNotes.filter((p) =>
@@ -114,10 +99,23 @@ export default function FretNoteExercise() {
       title="Find notes on a fret"
       prompt={<>Find all <strong>{noteName}</strong> notes on fret {fret}</>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setPlacedNotes([]);
+        setSubmitted(false);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (placedNotes.length === 0) return;
+        setSubmitted(true);
+      }}
       controls={
-        <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
+        <button
+          className="button"
+          onClick={() => setPlacedNotes([])}
+          disabled={submitted || !placedNotes.length}
+        >
+          Clear
+        </button>
       }
     >
       <Fretboard

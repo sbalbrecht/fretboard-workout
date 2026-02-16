@@ -44,7 +44,7 @@ export default function PlaceMajorScaleExercise() {
   const { rootPosition, rootNote, correctPositions, fretToScaleName } = exercise;
 
   const canPlace = useCallback(
-    (pos) => pos.string === rootPosition.string && !equalsNote(rootPosition, pos),
+    (pos) => pos.string === rootPosition.string && pos.fret !== rootPosition.fret,
     [rootPosition]
   );
 
@@ -94,21 +94,6 @@ export default function PlaceMajorScaleExercise() {
     return [rootDot, ...feedbackDots];
   }, [submitted, rootPosition, rootNote, placedNotes, correctPositions, fretToScaleName]);
 
-  const handleClear = () => {
-    setPlacedNotes([]);
-  };
-
-  const handleSubmit = () => {
-    if (placedNotes.length === 0) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setPlacedNotes([]);
-    setSubmitted(false);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = useMemo(() => {
     if (!submitted) return null;
     const correctCount = placedNotes.filter((p) =>
@@ -140,10 +125,23 @@ export default function PlaceMajorScaleExercise() {
         <p>Speak each note aloud as you place them. Remember to follow the <dfn title="All seven letters get used exactly once in a scale.">alphabet rule</dfn> when naming each note.</p>
       </>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setPlacedNotes([]);
+        setSubmitted(false);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (placedNotes.length === 0) return;
+        setSubmitted(true);
+      }}
       controls={
-        <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
+        <button
+          className="button"
+          onClick={() => setPlacedNotes([])}
+          disabled={submitted || !placedNotes.length}
+        >
+          Clear
+        </button>
       }
     >
       <Fretboard

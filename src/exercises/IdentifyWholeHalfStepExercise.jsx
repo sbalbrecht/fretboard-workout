@@ -106,17 +106,6 @@ export default function IdentifyWholeHalfStepExercise() {
     [note1, note2]
   );
 
-  const handleSubmit = () => {
-    if (!userAnswer) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setSubmitted(false);
-    setUserAnswer(null);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = submitted
     ? isCorrect
       ? "Correct!"
@@ -129,8 +118,15 @@ export default function IdentifyWholeHalfStepExercise() {
       title="Identify whole and half steps"
       prompt={<>Is this a <strong>Whole</strong> step or a <strong>Half</strong> step?</>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setSubmitted(false);
+        setUserAnswer(null);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (!userAnswer) return;
+        setSubmitted(true);
+      }}
     >
       <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 

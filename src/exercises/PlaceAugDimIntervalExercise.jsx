@@ -104,21 +104,6 @@ export default function PlaceAugDimIntervalExercise() {
     return [rootDot, ...feedbackDots];
   }, [submitted, rootPosition, rootNote, placedNotes, correctPositions]);
 
-  const handleClear = () => {
-    setPlacedNotes([]);
-  };
-
-  const handleSubmit = () => {
-    if (placedNotes.length === 0) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setPlacedNotes([]);
-    setSubmitted(false);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = useMemo(() => {
     if (!submitted) return null;
     const correctCount = placedNotes.filter((p) =>
@@ -151,10 +136,23 @@ export default function PlaceAugDimIntervalExercise() {
       title="Place augmented and diminished intervals"
       prompt={<>Place each possible <strong>{direction} {intervalName}</strong> within reach of the given note.</>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setPlacedNotes([]);
+        setSubmitted(false);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (placedNotes.length === 0) return;
+        setSubmitted(true);
+      }}
       controls={
-        <button className="button" onClick={handleClear} disabled={submitted || !placedNotes.length}>Clear</button>
+        <button
+          className="button"
+          onClick={() => setPlacedNotes([])}
+          disabled={submitted || !placedNotes.length}
+        >
+          Clear
+        </button>
       }
     >
       <Fretboard

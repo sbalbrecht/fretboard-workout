@@ -91,8 +91,6 @@ export const Fretboard = forwardRef(
     const containerRef = useRef(null);
     const fretboardRef = useRef(null);
     const dotsRef = useRef([]);
-
-    // Refs for interactive mode — allow stable d3 handlers to read latest values
     const interactiveRef = useRef(interactive);
     interactiveRef.current = interactive;
     const hoveredNoteRef = useRef(null);
@@ -124,10 +122,8 @@ export const Fretboard = forwardRef(
       applyWindowFixes();
     }, [permanentNotes, fretOffset, applyWindowFixes]);
 
-    // Keep renderRef in sync so stable handlers can call the latest renderDots
     renderRef.current = renderDots;
 
-    // Sync dotsRef when exercise externally changes placedNotes or submitted
     useEffect(() => {
       if (!interactive) return;
       if (interactive.submitted) {
@@ -142,7 +138,6 @@ export const Fretboard = forwardRef(
       renderDots();
     }, [interactive?.placedNotes, interactive?.submitted, renderDots]);
 
-    // Internal handlers for interactive mode — read from refs for stability
     function handleInteractiveMove(pos) {
       const ctx = interactiveRef.current;
       if (!ctx || ctx.submitted) return;

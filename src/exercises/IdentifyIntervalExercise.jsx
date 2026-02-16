@@ -16,7 +16,7 @@ const INTERVAL_OPTIONS = [
 ];
 const intervalOptions = INTERVAL_OPTIONS.map(({ name }) => ({ value: name, label: name }));
 
-const FRET_COUNT = 6;
+const FRET_COUNT = 12;
 
 function absoluteSemitone(note, octave) {
   return octave * 12 + NOTES.indexOf(note);
@@ -100,17 +100,6 @@ export default function IdentifyIntervalExercise() {
     [note1, note2]
   );
 
-  const handleSubmit = () => {
-    if (!userAnswer) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setSubmitted(false);
-    setUserAnswer(null);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = submitted
     ? isCorrect
       ? "Correct!"
@@ -122,8 +111,15 @@ export default function IdentifyIntervalExercise() {
       title="Identify the interval"
       prompt={<>Identify the interval between the two notes by using the major scale counting method.</>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setSubmitted(false);
+        setUserAnswer(null);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (!userAnswer) return;
+        setSubmitted(true);
+      }}
     >
       <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 

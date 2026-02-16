@@ -114,28 +114,10 @@ export default function PlaceStepExercise() {
     return feedbackDots;
   }, [submitted, startPosition, placedNotes, correctPosition, targetNoteName]);
 
-  const handleClear = () => {
-    setPlacedNotes([]);
-    setSelectedNote(null);
-  };
-
-  const handleSubmit = () => {
-    if (placedNotes.length === 0 || !selectedNote) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setPlacedNotes([]);
-    setSelectedNote(null);
-    setSubmitted(false);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = useMemo(() => {
     if (!submitted) return null;
 
-    const placed = placedNotes[0];
-    const positionCorrect = placed && placed.fret === correctPosition.fret && placed.string === correctPosition.string;
+    const positionCorrect = placedNotes[0] && equalsNote(placedNotes[0], correctPosition);
     const noteCorrect = selectedNote === targetNoteName;
 
     if (positionCorrect && noteCorrect) return "Correct!";
@@ -156,10 +138,27 @@ export default function PlaceStepExercise() {
       title="Place whole and half steps"
       prompt={<>Place a <strong>{stepName}</strong> step <strong>{direction}</strong> on <strong>{stringLabel}</strong></>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setPlacedNotes([]);
+        setSelectedNote(null);
+        setSubmitted(false);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (placedNotes.length === 0 || !selectedNote) return;
+        setSubmitted(true);
+      }}
       controls={
-        <button className="button" onClick={handleClear} disabled={submitted || (placedNotes.length === 0 && !selectedNote)}>Clear</button>
+        <button
+          className="button"
+          onClick={() => {
+            setPlacedNotes([]);
+            setSelectedNote(null);
+          }}
+          disabled={submitted || (placedNotes.length === 0 && !selectedNote)}
+        >
+          Clear
+        </button>
       }
     >
       <Fretboard

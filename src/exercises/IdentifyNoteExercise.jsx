@@ -39,17 +39,6 @@ export default function IdentifyNoteExercise() {
     [string, fret]
   );
 
-  const handleSubmit = () => {
-    if (!selectedNote) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setSelectedNote(null);
-    setSubmitted(false);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = submitted
     ? isCorrect
       ? "Correct!"
@@ -61,8 +50,15 @@ export default function IdentifyNoteExercise() {
       title="Identify the note"
       prompt={<>What note is on <strong>string {string}</strong>, <strong>fret {fret}</strong>?</>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setSelectedNote(null);
+        setSubmitted(false);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (!selectedNote) return;
+        setSubmitted(true);
+      }}
     >
       <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 

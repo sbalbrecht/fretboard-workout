@@ -91,18 +91,6 @@ export default function NameIntervalExercise() {
   const offsetCorrect = selectedOffset === answerOffset;
   const isCorrect = degreeCorrect && offsetCorrect;
 
-  const handleSubmit = () => {
-    if (selectedDegree === null || selectedOffset === null) return;
-    setSubmitted(true);
-  };
-
-  const handleNew = () => {
-    setSubmitted(false);
-    setSelectedDegree(null);
-    setSelectedOffset(null);
-    setExercise(generateExercise());
-  };
-
   const feedbackMessage = submitted
     ? isCorrect
       ? "Correct!"
@@ -117,8 +105,16 @@ export default function NameIntervalExercise() {
         <p>Each interval has multiple possible names; however, only one interval name is correct when the note names are known.</p>
       </>}
       feedback={feedbackMessage}
-      onNew={handleNew}
-      onSubmit={handleSubmit}
+      onNew={() => {
+        setSubmitted(false);
+        setSelectedDegree(null);
+        setSelectedOffset(null);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (selectedDegree === null || selectedOffset === null) return;
+        setSubmitted(true);
+      }}
     >
       <details className="pb-4">
         <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
