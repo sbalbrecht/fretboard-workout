@@ -1,4 +1,5 @@
 import {
+  useState,
   useRef,
   useEffect,
   useImperativeHandle,
@@ -41,7 +42,7 @@ function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPe
   if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
   if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
   if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-  if (isPermanent) return hsl(cssVar('--bulma-text-h'), cssVar('--bulma-text-s'), cssVar('--bulma-text-l'));
+  if (isPermanent) return cssVar('--bulma-text');
   if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
   if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
   return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
@@ -49,13 +50,13 @@ function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPe
 
 function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
   if (isInvisible) return 'transparent';
-  if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-invert-l'));
-  if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-invert-l'));
-  if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-invert-l'));
-  if (isPermanent) return hslPrimary(isRevealed ? 'white' : 'black');
+  if (isCorrect) return cssVar('--bulma-success-invert');
+  if (isWrong) return cssVar('--bulma-danger-invert');
+  if (isMissed) return cssVar('--bulma-warning-invert');
+  if (isPermanent) return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
   if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
-  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-invert-l'));
-  return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'));
+  if (isRemovable) cssVar('--bulma-danger-invert');
+  return cssVar('--bulma-info-invert-l');
 }
 
 const DESKTOP_PER_FRET = 60;
@@ -86,8 +87,30 @@ function computeFretWindow(fretWindow, highlightAreas) {
   return { startFret, visibleFretCount };
 }
 
+let themeVersion = 0;
+const themeListeners = new Set();
+function onThemeChange() {
+  themeVersion++;
+  themeListeners.forEach(fn => fn(themeVersion));
+}
+new MutationObserver(onThemeChange)
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+window.matchMedia('(prefers-color-scheme: dark)')
+  .addEventListener('change', onThemeChange);
+
+function useThemeKey() {
+  const [key, setKey] = useState(themeVersion);
+  useEffect(() => {
+    themeListeners.add(setKey);
+    return () => themeListeners.delete(setKey);
+  }, []);
+  return key;
+}
+
 export const Fretboard = forwardRef(
   ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+    const themeKey = useThemeKey();
+
     const containerRef = useRef(null);
     const fretboardRef = useRef(null);
     const dotsRef = useRef([]);
@@ -304,7 +327,7 @@ export const Fretboard = forwardRef(
       applyWindowFixes();
 
       return () => fretboard.removeEventListeners;
-    }, [options, windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes]);
+    }, [options, windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
 
     useEffect(() => {
       renderDots();
