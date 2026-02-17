@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import { getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
+import { computePlacementFeedback } from "../utils/feedback";
 
 const INTERVAL_OPTIONS = [
   { label: "P1", semitones: 0 },
@@ -13,10 +14,6 @@ const INTERVAL_OPTIONS = [
   { label: "MA7", semitones: 11 },
   { label: "P8", semitones: 12 },
 ];
-
-function absoluteSemitone(note, octave) {
-  return octave * 12 + NOTES.indexOf(note);
-}
 
 const FRET_COUNT = 8;
 
@@ -78,66 +75,15 @@ export default function PlaceMajorIntervalExercise() {
     [rootPosition]
   );
 
-  const permanentNotes = useMemo(() => {
-    if (!submitted) {
-      return [{
-        string: rootPosition.string,
-        fret: rootPosition.fret,
-        isPermanent: true,
-      }];
-    }
+  const { feedbackDots, message: feedbackMessage } = useMemo(
+    () => submitted ? computePlacementFeedback(placedNotes, correctPositions) : { feedbackDots: [], message: null },
+    [submitted, placedNotes, correctPositions]
+  );
 
-    const rootDot = {
-      string: rootPosition.string,
-      fret: rootPosition.fret,
-      text: rootNote,
-      isPermanent: true,
-      isRevealed: true,
-    };
-
-    const feedbackDots = [];
-
-    for (const note of placedNotes) {
-      const isCorrect = correctPositions.some((c) => equalsNote(c, note));
-      feedbackDots.push({
-        ...note,
-        text: getNoteAtFret(note.string, note.fret).note,
-        isCorrect,
-        isWrong: !isCorrect,
-      });
-    }
-
-    for (const pos of correctPositions) {
-      const wasPlaced = placedNotes.some((p) => equalsNote(p, pos));
-      if (!wasPlaced) {
-        feedbackDots.push({
-          ...pos,
-          text: getNoteAtFret(pos.string, pos.fret).note,
-          isMissed: true,
-        });
-      }
-    }
-
-    return [rootDot, ...feedbackDots];
-  }, [submitted, rootPosition, rootNote, placedNotes, correctPositions]);
-
-  const feedbackMessage = useMemo(() => {
-    if (!submitted) return null;
-    const correctCount = placedNotes.filter((p) =>
-      correctPositions.some((c) => equalsNote(c, p))
-    ).length;
-    const wrongCount = placedNotes.length - correctCount;
-    const missedCount = correctPositions.filter(
-      (c) => !placedNotes.some((p) => equalsNote(p, c))
-    ).length;
-
-    if (wrongCount === 0 && missedCount === 0) return "All correct!";
-    const parts = [];
-    if (correctCount > 0) parts.push(`${correctCount} correct`);
-    if (wrongCount > 0) parts.push(`${wrongCount} wrong`);
-    if (missedCount > 0) parts.push(`${missedCount} missed`);
-    return parts.join(", ");
-  }, [submitted, placedNotes, correctPositions]);
+  const permanentNotes = useMemo(() => [
+    { ...rootPosition, isPermanent: true, ...(submitted && { text: rootNote, isRevealed: true }) },
+    ...feedbackDots,
+  ], [rootPosition, submitted, rootNote, feedbackDots]);
 
   const fretWindow = useMemo(
     () => ({ dots: [rootPosition, ...correctPositions] }),

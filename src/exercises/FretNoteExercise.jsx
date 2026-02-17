@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import { getNoteAtFret, getRandomInt } from "../utils/music";
+import { computePlacementFeedback } from "../utils/feedback";
 
 function generateExercise() {
   const fret = getRandomInt(1, 12);
@@ -42,52 +43,10 @@ export default function FretNoteExercise() {
     [fret]
   );
 
-  const permanentNotes = useMemo(() => {
-    if (!submitted) return [];
-
-    const feedbackDots = [];
-
-    for (const note of placedNotes) {
-      const isCorrect = correctPositions.some((c) => equalsNote(c, note));
-      feedbackDots.push({
-        ...note,
-        text: getNoteAtFret(note.string, note.fret).note,
-        isCorrect,
-        isWrong: !isCorrect,
-      });
-    }
-
-    for (const pos of correctPositions) {
-      const wasPlaced = placedNotes.some((p) => equalsNote(p, pos));
-      if (!wasPlaced) {
-        feedbackDots.push({
-          ...pos,
-          text: getNoteAtFret(pos.string, pos.fret).note,
-          isMissed: true,
-        });
-      }
-    }
-
-    return feedbackDots;
-  }, [submitted, placedNotes, correctPositions]);
-
-  const feedbackMessage = useMemo(() => {
-    if (!submitted) return null;
-    const correctCount = placedNotes.filter((p) =>
-      correctPositions.some((c) => equalsNote(c, p))
-    ).length;
-    const wrongCount = placedNotes.length - correctCount;
-    const missedCount = correctPositions.filter(
-      (c) => !placedNotes.some((p) => equalsNote(p, c))
-    ).length;
-
-    if (wrongCount === 0 && missedCount === 0) return "All correct!";
-    const parts = [];
-    if (correctCount > 0) parts.push(`${correctCount} correct`);
-    if (wrongCount > 0) parts.push(`${wrongCount} wrong`);
-    if (missedCount > 0) parts.push(`${missedCount} missed`);
-    return parts.join(", ");
-  }, [submitted, placedNotes, correctPositions]);
+  const { feedbackDots: permanentNotes, message: feedbackMessage } = useMemo(
+    () => submitted ? computePlacementFeedback(placedNotes, correctPositions) : { feedbackDots: [], message: null },
+    [submitted, placedNotes, correctPositions]
+  );
 
   const fretWindow = useMemo(
     () => ({ dots: correctPositions }),

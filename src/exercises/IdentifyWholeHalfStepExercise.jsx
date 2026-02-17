@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
+import { getNoteAtFret, getRandomInt, absoluteSemitone } from "../utils/music";
 
 const stepOptions = [
   { value: "whole", label: "Whole" },
@@ -10,10 +10,6 @@ const stepOptions = [
 ];
 
 const FRET_COUNT = 6;
-
-function absoluteSemitone(note, octave) {
-  return octave * 12 + NOTES.indexOf(note);
-}
 
 function generateExercise() {
   const string1 = getRandomInt(1, 6);

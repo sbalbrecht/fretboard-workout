@@ -116,6 +116,10 @@ export function preferredScaleRoot(note) {
   return ENHARMONIC_FLAT[note] || note;
 }
 
+export function absoluteSemitone(note, octave) {
+  return octave * 12 + NOTES.indexOf(note);
+}
+
 export function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }

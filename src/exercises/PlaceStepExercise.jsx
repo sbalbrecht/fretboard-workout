@@ -1,16 +1,12 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { NOTES, getNoteAtFret, getRandomInt, equalsNote } from "../utils/music";
+import { NOTES, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
 const FRET_COUNT = 12;
-
-function absoluteSemitone(note, octave) {
-  return octave * 12 + NOTES.indexOf(note);
-}
 
 function generateExercise() {
   const MAX_FRET_DISTANCE = 5;
