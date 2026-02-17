@@ -70,14 +70,14 @@ function App() {
       <div className={`navbar-menu is-hidden-desktop${menuOpen ? ' is-active' : ''}`} style={{ position: 'absolute', width: '100%' }}>
         <div className="navbar-start">
           {exercises.map((ex) => (
-            <a
+            <div
               key={ex.id}
               href={`#${ex.id}`}
               onClick={(e) => { e.preventDefault(); navigate(ex.id); }}
-              className={`navbar-item${activeId === ex.id ? ' is-active' : ''}`}
+              className={`navbar-item${activeId === ex.id ? ' is-active has-background-link has-text-link-invert' : ''}`}
             >
               {ex.name}
-            </a>
+            </div>
           ))}
         </div>
       </div>
