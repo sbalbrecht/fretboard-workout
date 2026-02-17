@@ -59,9 +59,10 @@ function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPerm
   return cssVar('--bulma-info-invert');
 }
 
-const DESKTOP_PER_FRET = 60;
-const MOBILE_MIN_PER_FRET = 50;
 const SVG_PER_FRET = 43.75; // 700 / 16
+const SVG_H_PADDING = 40; // fretboard.js adds 20px left + 20px right to the viewBox
+const DESKTOP_SCALE = 60 / SVG_PER_FRET;
+const MOBILE_MIN_SCALE = 50 / SVG_PER_FRET;
 
 function computeFretWindow(fretWindow, highlightAreas) {
   if (!fretWindow) return null;
@@ -257,9 +258,10 @@ export const Fretboard = forwardRef(
       const fretCount = windowInfo ? windowInfo.visibleFretCount : optionsFretCount;
       const crop = windowInfo ? false : optionsCrop;
 
-      const maxWidth = fretCount * DESKTOP_PER_FRET;
-      const minWidth = fretCount * MOBILE_MIN_PER_FRET;
       const svgWidth = fretCount * SVG_PER_FRET;
+      const svgViewBoxWidth = svgWidth + SVG_H_PADDING;
+      const maxWidth = svgViewBoxWidth * DESKTOP_SCALE;
+      const minWidth = svgViewBoxWidth * MOBILE_MIN_SCALE;
 
       containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
       containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
