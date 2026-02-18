@@ -2,14 +2,13 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { NOTES, getNoteAtFret, getRandomInt } from "../utils/music";
+import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt } from "../utils/music";
 
 const noteOptions = NOTES.map((note) => ({ value: note, label: note }));
-const FRET_COUNT = 12;
 
 function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(0, FRET_COUNT);
+  const fret = getRandomInt(0, MAX_FRET);
   const { note } = getNoteAtFret(string, fret);
   return { string, fret, noteName: note };
 }

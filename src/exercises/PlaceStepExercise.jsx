@@ -1,17 +1,15 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { NOTES, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
+import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
-const FRET_COUNT = 12;
-
 function generateExercise() {
   const MAX_FRET_DISTANCE = 5;
   const string1 = getRandomInt(1, 6);
-  const fret1 = getRandomInt(0, FRET_COUNT);
+  const fret1 = getRandomInt(0, MAX_FRET);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
   const stepName = isWhole ? "whole" : "half";
@@ -26,7 +24,7 @@ function generateExercise() {
 
     // Same string
     const sameFret = direction === "up" ? fret1 + semitones : fret1 - semitones;
-    if (sameFret >= 0 && sameFret <= FRET_COUNT) {
+    if (sameFret >= 0 && sameFret <= MAX_FRET) {
       candidates.push({ string: string1, fret: sameFret, isSameString: true, direction });
     }
 
@@ -36,7 +34,7 @@ function generateExercise() {
       const open2 = getNoteAtFret(s2, 0);
       const openAbs2 = absoluteSemitone(open2.note, open2.octave);
       const f2 = targetAbs - openAbs2;
-      if (f2 >= 0 && f2 <= FRET_COUNT && Math.abs(f2 - fret1) <= MAX_FRET_DISTANCE) {
+      if (f2 >= 0 && f2 <= MAX_FRET && Math.abs(f2 - fret1) <= MAX_FRET_DISTANCE) {
         candidates.push({ string: s2, fret: f2, isSameString: false, direction });
       }
     }

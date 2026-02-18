@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
+import { MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
 import { computePlacementFeedback } from "../utils/feedback";
 
 const INTERVAL_OPTIONS = [
@@ -14,8 +14,6 @@ const INTERVAL_OPTIONS = [
   { label: "MA7", semitones: 11 },
   { label: "P8", semitones: 12 },
 ];
-
-const FRET_COUNT = 8;
 
 function findTargetPositions(targetAbs, rootString, rootFret, fretCount) {
   const MAX_FRET_DISTANCE = 4;
@@ -34,7 +32,7 @@ function findTargetPositions(targetAbs, rootString, rootFret, fretCount) {
 
 function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(0, FRET_COUNT);
+  const fret = getRandomInt(0, MAX_FRET);
   const root = getNoteAtFret(string, fret);
   const rootAbs = absoluteSemitone(root.note, root.octave);
 
@@ -44,7 +42,7 @@ function generateExercise() {
     for (const direction of directions) {
       const offset = direction === "descending" ? -interval.semitones : interval.semitones;
       const targetAbs = rootAbs + offset;
-      const positions = findTargetPositions(targetAbs, string, fret, FRET_COUNT);
+      const positions = findTargetPositions(targetAbs, string, fret, MAX_FRET);
       if (positions.length > 0) {
         validChoices.push({ interval, direction });
       }
@@ -53,7 +51,7 @@ function generateExercise() {
 
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
   const offset = choice.direction === "descending" ? -choice.interval.semitones : choice.interval.semitones;
-  const correctPositions = findTargetPositions(rootAbs + offset, string, fret, FRET_COUNT);
+  const correctPositions = findTargetPositions(rootAbs + offset, string, fret, MAX_FRET);
   return {
     rootPosition: { string, fret },
     rootNote: root.note,

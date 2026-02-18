@@ -2,18 +2,16 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { getNoteAtFret, getRandomInt, absoluteSemitone } from "../utils/music";
+import { MAX_FRET, getNoteAtFret, getRandomInt, absoluteSemitone } from "../utils/music";
 
 const stepOptions = [
   { value: "whole", label: "Whole" },
   { value: "half", label: "Half" },
 ];
 
-const FRET_COUNT = 6;
-
 function generateExercise() {
   const string1 = getRandomInt(1, 6);
-  const fret1 = getRandomInt(0, FRET_COUNT);
+  const fret1 = getRandomInt(0, MAX_FRET);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
   const answer = isWhole ? "whole" : "half";
@@ -24,14 +22,14 @@ function generateExercise() {
   const candidates = [];
 
   const fret2same = fret1 + semitones;
-  if (fret2same <= FRET_COUNT) {
+  if (fret2same <= MAX_FRET) {
     candidates.push({ string: string1, fret: fret2same });
   }
 
   for (const s2 of [string1 - 1, string1 + 1]) {
     if (s2 < 1 || s2 > 6) continue;
     const scanMin = Math.max(0, fret1 - 5);
-    const scanMax = Math.min(FRET_COUNT, fret1 + 5);
+    const scanMax = Math.min(MAX_FRET, fret1 + 5);
     for (let f = scanMin; f <= scanMax; f++) {
       if (s2 === string1 && f === fret1) continue;
       const n2 = getNoteAtFret(s2, f);
@@ -43,7 +41,7 @@ function generateExercise() {
   }
 
   if (candidates.length === 0) {
-    const fallbackFret = fret1 + semitones <= FRET_COUNT ? fret1 + semitones : fret1 - semitones;
+    const fallbackFret = fret1 + semitones <= MAX_FRET ? fret1 + semitones : fret1 - semitones;
     candidates.push({ string: string1, fret: fallbackFret });
   }
 

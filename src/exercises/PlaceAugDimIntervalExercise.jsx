@@ -3,6 +3,7 @@ import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import {
   INTERVALS,
+  MAX_FRET,
   getNoteAtFret,
   getIntervalNote,
   findNotePositions,
@@ -12,14 +13,13 @@ import {
 import { computePlacementFeedback } from "../utils/feedback";
 
 const INTERVAL_KEYS = Object.keys(INTERVALS);
-const FRET_COUNT = 8;
 
 function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(0, FRET_COUNT);
+  const fret = getRandomInt(0, MAX_FRET);
   const root = getNoteAtFret(string, fret);
   const searchMin = Math.max(0, fret - 4);
-  const searchMax = Math.min(FRET_COUNT, fret + 4);
+  const searchMax = Math.min(MAX_FRET, fret + 4);
 
   const validChoices = [];
   for (const intervalKey of INTERVAL_KEYS) {

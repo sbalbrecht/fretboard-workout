@@ -1,5 +1,6 @@
 export const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const TUNING = ['E4', 'B3', 'G3', 'D3', 'A2', 'E2'];
+export const MAX_FRET = 21;
 
 function baseSemitones(degree) {
   const MAJOR_SCALE_STEPS = [2, 2, 1, 2, 2, 2, 1];
