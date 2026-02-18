@@ -1,23 +1,18 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { getNoteAtFret, getRandomInt, getMajorScaleNoteNames, preferredScaleRoot } from "../utils/music";
+import { MAX_FRET, getNoteAtFret, getRandomInt, getMajorScaleNoteNames, preferredScaleRoot } from "../utils/music";
 import { computePlacementFeedback } from "../utils/feedback";
 
 const MAJOR_SCALE_SEMITONES = [2, 4, 5, 7, 9, 11, 12];
 
 function generateExercise() {
   const string = getRandomInt(1, 6);
-  const fret = getRandomInt(0, 4);
+  const fret = getRandomInt(0, MAX_FRET - MAJOR_SCALE_SEMITONES.at(-1));
   const { note } = getNoteAtFret(string, fret);
   const rootNote = preferredScaleRoot(note);
-
   const scaleNames = getMajorScaleNoteNames(rootNote);
-
-  const correctPositions = MAJOR_SCALE_SEMITONES.map((offset, i) => ({
-    string,
-    fret: fret + offset,
-  }));
+  const correctPositions = MAJOR_SCALE_SEMITONES.map(offset => ({ string, fret: fret + offset }));
 
   // Map each fret to its scale-context note name
   // scaleNames[0] = root, scaleNames[1..6] = degrees 2-7, octave = root again
@@ -36,8 +31,6 @@ function generateExercise() {
 }
 
 export default function PlaceMajorScaleExercise() {
-  const fretCount = 16;
-
   const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);
@@ -64,9 +57,9 @@ export default function PlaceMajorScaleExercise() {
     ...feedbackDots,
   ], [rootPosition, rootNote, submitted, feedbackDots]);
 
-  const fretboardOptions = useMemo(
-    () => ({ fretCount }),
-    [fretCount]
+  const fretWindow = useMemo(
+    () => ({ dots: [rootPosition, ...correctPositions] }),
+    [rootPosition, correctPositions]
   );
 
   return (
@@ -97,8 +90,8 @@ export default function PlaceMajorScaleExercise() {
       }
     >
       <Fretboard
-        options={fretboardOptions}
         permanentNotes={permanentNotes}
+        fretWindow={fretWindow}
         interactive={{
           multi: true,
           canPlace,
