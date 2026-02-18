@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "urth-e101a"
+  },
+  "targets": {
+    "urth-e101a": {
+      "hosting": {
+        "intervals": [
+          "intervals"
+        ]
+      }
+    }
+  }
+}
