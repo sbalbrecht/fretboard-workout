@@ -13,15 +13,15 @@ import ThemeSelector from "./components/ThemeSelector";
 import "./App.css";
 
 const exercises = [
-  { id: "identify-note", name: "9. Identify the note", component: IdentifyNoteExercise },
-  { id: "fret-notes", name: "10. Find notes on a fret", component: FretNoteExercise },
-  { id: "major-scale", name: "11. Place the major scale on a string", component: PlaceMajorScaleExercise },
-  { id: "whole-half-steps", name: "12. Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
-  { id: "place-steps", name: "13. Place whole and half steps", component: PlaceStepExercise },
-  { id: "identify-interval", name: "16. Identify major and perfect intervals", component: IdentifyIntervalExercise },
-  { id: "place-interval", name: "17. Place major and perfect intervals", component: PlaceMajorIntervalExercise },
-  { id: "interval", name: "18. Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
-  { id: "name-interval", name: "19. Name the interval", component: NameIntervalExercise },
+  { id: "identify-note", number: 9, name: "Identify the note", component: IdentifyNoteExercise },
+  { id: "fret-notes", number: 10, name: "Find notes on a fret", component: FretNoteExercise },
+  { id: "major-scale", number: 11, name: "Place the major scale on a string", component: PlaceMajorScaleExercise },
+  { id: "whole-half-steps", number: 12, name: "Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
+  { id: "place-steps", number: 13, name: "Place whole and half steps", component: PlaceStepExercise },
+  { id: "identify-interval", number: 16, name: "Identify major and perfect intervals", component: IdentifyIntervalExercise },
+  { id: "place-interval", number: 17, name: "Place major and perfect intervals", component: PlaceMajorIntervalExercise },
+  { id: "interval", number: 18, name: "Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
+  { id: "name-interval", number: 19, name: "Name the interval", component: NameIntervalExercise },
 ];
 
 function getIdFromHash() {
@@ -100,6 +100,20 @@ function App() {
       </aside>
       <main className="p-5 container" style={{ maxWidth: '960px' }}>
         <ActiveComponent />
+        <div className="is-flex is-justify-content-space-between mt-5">
+          {activeId !== exercises[0].id &&
+            <button className="button" onClick={() => navigate(exercises[exercises.findIndex((e) => e.id === activeId) - 1].id)}>
+              <span className="icon">←</span><span>Previous Exercise</span>
+            </button>
+          }
+          <span />
+          {activeId !== exercises.at(-1).id &&
+            <button className="button" onClick={() => navigate(exercises[exercises.findIndex((e) => e.id === activeId) + 1].id)}>
+              <span>Next Exercise</span>
+              <span className="icon">→</span>
+            </button>
+          }
+        </div>
       </main>
     </div>
   </>;
