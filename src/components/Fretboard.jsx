@@ -129,10 +129,27 @@ export const Fretboard = forwardRef(
 
     const applyWindowFixes = useCallback(() => {
       if (!fretboardRef.current || fretOffset === 0) return;
-      fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
-      fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
-        (_d, i) => `${i + 1 + fretOffset}`
-      );
+      const wrapper = fretboardRef.current.wrapper;
+      const fretboardColor = cssVar('--bulma-text');
+      const middleFretColor = cssVar('--bulma-danger');
+
+      wrapper.select('.frets').select('line').attr('stroke-width', 1);
+
+      const realMiddleLineIdx = 12 - fretOffset;
+      wrapper.select('.frets').selectAll('line').attr('stroke', (_d, i) => {
+        if (i === 0) return fretboardColor;
+        if (i === realMiddleLineIdx) return middleFretColor;
+        return fretboardColor;
+      }).attr('stroke-width', (_d, i) => {
+        if (i === 0) return 1;
+        if (i === realMiddleLineIdx) return 3;
+        return 1;
+      });
+
+      const realMiddleNumIdx = 12 - fretOffset - 1;
+      wrapper.select('.fret-numbers').selectAll('text')
+        .text((_d, i) => `${i + 1 + fretOffset}`)
+        .attr('fill', (_d, i) => i === realMiddleNumIdx ? middleFretColor : fretboardColor);
     }, [fretOffset]);
 
     const renderDots = useCallback(() => {
@@ -282,7 +299,7 @@ export const Fretboard = forwardRef(
         stringColor: fretboardColor,
         fretColor: fretboardColor,
         nutColor: fretboardColor,
-        middleFretColor: cssVar('--bulma-danger'),
+        middleFretColor: cssVar('--bulma-danger'), // fixme not used given fretWindow fixes?
         font: cssVar('--bulma-family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
