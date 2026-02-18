@@ -28,16 +28,19 @@ function generateExercise() {
   const candidates = [];
 
   for (const interval of INTERVAL_OPTIONS) {
-    const targetAbs = abs1 + interval.semitones;
+    const targets = [abs1 + interval.semitones];
+    if (interval.semitones > 0) targets.push(abs1 - interval.semitones);
 
-    for (let s2 = 1; s2 <= 6; s2++) {
-      const open2 = getNoteAtFret(s2, 0);
-      const openAbs2 = absoluteSemitone(open2.note, open2.octave);
-      const f2 = targetAbs - openAbs2;
-      if (f2 < 0 || f2 > FRET_COUNT) continue;
-      if (Math.abs(f2 - fret1) > MAX_FRET_DISTANCE) continue;
-      if (s2 === string1 && f2 === fret1) continue;
-      candidates.push({ interval, string: s2, fret: f2 });
+    for (const targetAbs of targets) {
+      for (let s2 = 1; s2 <= 6; s2++) {
+        const open2 = getNoteAtFret(s2, 0);
+        const openAbs2 = absoluteSemitone(open2.note, open2.octave);
+        const f2 = targetAbs - openAbs2;
+        if (f2 < 0 || f2 > FRET_COUNT) continue;
+        if (Math.abs(f2 - fret1) > MAX_FRET_DISTANCE) continue;
+        if (s2 === string1 && f2 === fret1) continue;
+        candidates.push({ interval, string: s2, fret: f2 });
+      }
     }
   }
 
