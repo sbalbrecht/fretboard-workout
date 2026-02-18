@@ -360,16 +360,10 @@ export const Fretboard = forwardRef(
           dotsRef.current = dots;
           renderDots();
         },
-        addDots: dots => {
-          dotsRef.current = [...dotsRef.current, ...dots];
-          renderDots();
-        },
         clear: () => {
           dotsRef.current = [];
           renderDots();
         },
-        getDots: () => dotsRef.current,
-        getFretboard: () => fretboardRef.current,
       }),
       [renderDots]
     );
