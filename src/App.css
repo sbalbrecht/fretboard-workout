@@ -1,0 +1,14 @@
+dfn {
+  text-decoration: underline dashed;
+  cursor: help;
+}
+
+.fretboard-html-wrapper {
+  max-width: var(--fb-max-width, 960px);
+  min-width: var(--fb-min-width, 0);
+}
+
+.fretboard-html-wrapper>svg {
+  width: 100%;
+  height: auto;
+}

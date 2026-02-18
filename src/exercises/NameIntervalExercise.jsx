@@ -1,0 +1,154 @@
+import { useState } from "react";
+import ExerciseLayout from "../components/ExerciseLayout";
+import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
+import { getRandomInt } from "../utils/music";
+
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTER_PITCHES = [0, 2, 4, 5, 7, 9, 11];
+const DEGREE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+const ACCIDENTAL_OPTIONS = [
+  { label: "bb", offset: -2 },
+  { label: "b", offset: -1 },
+  { label: "♮", offset: 0 },
+  { label: "#", offset: 1 },
+  { label: "𝄪", offset: 2 },
+];
+const ABBREVIATIONS = [
+  { semitones: 0, name: 'Perfect 1st', symbol: '1' },
+  { semitones: 1, name: 'Minor 2nd', symbol: '♭2' },
+  { semitones: 2, name: 'Major 2nd', symbol: '2' },
+  { semitones: 3, name: 'Augmented 2nd', symbol: '♯2' },
+  { semitones: 3, name: 'Minor 3rd', symbol: '♭3' },
+  { semitones: 4, name: 'Major 3rd', symbol: '3' },
+  { semitones: 5, name: 'Perfect 4th', symbol: '4' },
+  { semitones: 6, name: 'Augmented 4th', symbol: '♯4' },
+  { semitones: 6, name: 'Diminished 5th', symbol: '♭5' },
+  { semitones: 7, name: 'Perfect 5th', symbol: '5' },
+  { semitones: 8, name: 'Augmented 5th', symbol: '♯5' },
+  { semitones: 8, name: 'Minor 6th', symbol: '♭6' },
+  { semitones: 9, name: 'Major 6th', symbol: '6' },
+  { semitones: 9, name: 'Diminished 7th', symbol: '𝄫7' },
+  { semitones: 10, name: 'Minor 7th', symbol: '♭7' },
+  { semitones: 11, name: 'Major 7th', symbol: '7' },
+  { semitones: 12, name: 'Perfect 8th', symbol: '8' },
+];
+
+const DEGREE_OPTIONS = [2, 3, 4, 5, 6, 7];
+const qualityOptions = ACCIDENTAL_OPTIONS.map(({ label, offset }) => ({ value: offset, label }));
+const degreeOptions = DEGREE_OPTIONS.map((deg) => ({ value: deg, label: String(deg) }));
+
+function formatNoteAcc(offset) {
+  if (offset === 0) return "";
+  if (offset >= 2) return "𝄪";
+  if (offset === 1) return "#";
+  if (offset === -1) return "b";
+  return "bb";
+}
+
+function formatIntervalName(degree, offset) {
+  const acc = offset === -2 ? "bb" : offset === -1 ? "b" : offset === 1 ? "#" : offset === 2 ? "𝄪" : "";
+  return acc + degree;
+}
+
+function generateExercise() {
+  const bottomLetterIdx = getRandomInt(0, 6);
+  const bottomAcc = getRandomInt(-1, 1);
+  const degree = DEGREE_OPTIONS[getRandomInt(0, DEGREE_OPTIONS.length - 1)];
+  const isPerfect = degree === 4 || degree === 5;
+
+  const topLetterIdx = (bottomLetterIdx + degree - 1) % 7;
+  const baseRaw = ((LETTER_PITCHES[bottomLetterIdx] + DEGREE_SEMITONES[degree - 1] - LETTER_PITCHES[topLetterIdx]) % 12 + 12) % 12;
+  const base = baseRaw > 6 ? baseRaw - 12 : baseRaw;
+
+  const minOffset = Math.max(
+    isPerfect ? -1 : -2,
+    -2 - base - bottomAcc,
+    1 - DEGREE_SEMITONES[degree - 1],
+  );
+  const maxOffset = Math.min(
+    1,
+    2 - base - bottomAcc,
+    11 - DEGREE_SEMITONES[degree - 1],
+  );
+
+  const offset = getRandomInt(minOffset, maxOffset);
+  const topAcc = base + bottomAcc + offset;
+
+  const bottomNote = LETTERS[bottomLetterIdx] + formatNoteAcc(bottomAcc);
+  const topNote = LETTERS[topLetterIdx] + formatNoteAcc(topAcc);
+
+  return { bottomNote, topNote, answerDegree: degree, answerOffset: offset };
+}
+
+export default function NameIntervalExercise() {
+  const [exercise, setExercise] = useState(() => generateExercise());
+  const [selectedDegree, setSelectedDegree] = useState(null);
+  const [selectedOffset, setSelectedOffset] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const { bottomNote, topNote, answerDegree, answerOffset } = exercise;
+  const degreeCorrect = selectedDegree === answerDegree;
+  const offsetCorrect = selectedOffset === answerOffset;
+  const isCorrect = degreeCorrect && offsetCorrect;
+
+  const feedbackMessage = submitted
+    ? isCorrect
+      ? "Correct!"
+      : `Wrong — it was ${formatIntervalName(answerDegree, answerOffset)}`
+    : null;
+
+  return (
+    <ExerciseLayout
+      title="Name the interval"
+      prompt={<>
+        <p>Name the ascending interval from <strong>{bottomNote}</strong> to <strong>{topNote}</strong>.</p>
+        <p>Each interval has multiple possible names; however, only one interval name is correct when the note names are known.</p>
+      </>}
+      feedback={feedbackMessage}
+      onNew={() => {
+        setSubmitted(false);
+        setSelectedDegree(null);
+        setSelectedOffset(null);
+        setExercise(generateExercise());
+      }}
+      onSubmit={() => {
+        if (selectedDegree === null || selectedOffset === null) return;
+        setSubmitted(true);
+      }}
+    >
+      <details className="pb-4">
+        <summary style={{ cursor: 'pointer' }}>Interval Quality Abbreviations</summary>
+        <table className="table is-striped m-2">
+          <tbody>
+            {ABBREVIATIONS.map(abbr => (
+              <tr key={abbr.name}>
+                <th className="has-text-left is-size-7">{abbr.name}</th>
+                <td className="has-text-right is-size-7">{abbr.symbol}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      <div className="field">
+        <label className="label">Select the interval quality</label>
+        <ChoiceButtonGroup
+          options={qualityOptions}
+          selected={selectedOffset}
+          answer={answerOffset}
+          submitted={submitted}
+          onSelect={setSelectedOffset}
+        />
+      </div>
+      <div className="field">
+        <label className="label">Select the interval degree</label>
+        <ChoiceButtonGroup
+          options={degreeOptions}
+          selected={selectedDegree}
+          answer={answerDegree}
+          submitted={submitted}
+          onSelect={setSelectedDegree}
+        />
+      </div>
+    </ExerciseLayout>
+  );
+}

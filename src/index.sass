@@ -1,0 +1,16 @@
+@use "bulma/sass" with (
+$family-primary: '"Roboto", sans-serif',
+$dropdown-menu-min-width: 8rem
+)
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap')
+
+// FIXME: Bulma bug — --bulma-text-invert-l is not overridden in dark mode.
+// text-l flips from 29% to 71% but invert stays at text-100-l (99%), giving light-on-light.
+@media (prefers-color-scheme: dark)
+  :root
+    --bulma-text-invert-l: var(--bulma-text-05-l)
+
+[data-theme=dark],
+.theme-dark
+  --bulma-text-invert-l: var(--bulma-text-05-l)
