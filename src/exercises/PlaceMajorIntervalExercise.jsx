@@ -91,7 +91,7 @@ export default function PlaceMajorIntervalExercise() {
   return (
     <ExerciseLayout
       title="Place major and perfect intervals"
-      prompt={<>Place each possible way to play the <strong>{direction ? `${direction} ` : ""}{interval.label}</strong> from the starting note.</>}
+      prompt={<>Place each possible <strong>{direction ? `${direction} ` : ""}{interval.label}</strong> within reach of the starting note.</>}
       feedback={feedbackMessage}
       onNew={() => {
         setPlacedNotes([]);

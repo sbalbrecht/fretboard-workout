@@ -15,7 +15,7 @@ import "./App.css";
 
 const exercises = [
   { id: "identify-note", number: 9, name: "Identify the note", component: IdentifyNoteExercise },
-  { id: "fret-notes", number: 10, name: "Find notes on a fret", component: FretNoteExercise },
+  { id: "fret-notes", number: 10, name: "Place notes on a fret", component: FretNoteExercise },
   { id: "major-scale", number: 11, name: "Place the major scale on a string", component: PlaceMajorScaleExercise },
   { id: "whole-half-steps", number: 12, name: "Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
   { id: "place-steps", number: 13, name: "Place whole and half steps", component: PlaceStepExercise },
