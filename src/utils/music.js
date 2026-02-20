@@ -155,3 +155,8 @@ export function findNaturalPositions(note, octave, fromPos, minFret, maxFret, ma
   const minDist = Math.min(...reachable.map(p => Math.abs(p.fret - fromPos.fret)));
   return reachable.filter(p => Math.abs(p.fret - fromPos.fret) <= minDist + 1);
 }
+
+export function applyAccidental(noteName, offset) {
+  const { letter, accidentalOffset } = parseNoteLetter(noteName);
+  return letter + formatAccidental(accidentalOffset + offset);
+}
