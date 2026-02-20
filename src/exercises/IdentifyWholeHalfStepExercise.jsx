@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { MAX_FRET, getNoteAtFret, getRandomInt, absoluteSemitone } from "../utils/music";
+import { MAX_FRET, getNoteAtFret, getRandomInt, absoluteSemitone, noteFromAbsolute, findNaturalPositions } from "../utils/music";
 
 const stepOptions = [
   { value: "whole", label: "Whole" },
@@ -18,6 +18,7 @@ function generateExercise() {
 
   const note1 = getNoteAtFret(string1, fret1);
   const abs1 = absoluteSemitone(note1.note, note1.octave);
+  const startPos = { string: string1, fret: fret1 };
 
   const candidates = [];
 
@@ -26,17 +27,10 @@ function generateExercise() {
     candidates.push({ string: string1, fret: fret2same });
   }
 
-  for (const s2 of [string1 - 1, string1 + 1]) {
-    if (s2 < 1 || s2 > 6) continue;
-    const scanMin = Math.max(0, fret1 - 5);
-    const scanMax = Math.min(MAX_FRET, fret1 + 5);
-    for (let f = scanMin; f <= scanMax; f++) {
-      if (s2 === string1 && f === fret1) continue;
-      const n2 = getNoteAtFret(s2, f);
-      const abs2 = absoluteSemitone(n2.note, n2.octave);
-      if (Math.abs(abs2 - abs1) === semitones) {
-        candidates.push({ string: s2, fret: f });
-      }
+  const target = noteFromAbsolute(abs1 + semitones);
+  for (const pos of findNaturalPositions(target.note, target.octave, startPos, 0, MAX_FRET)) {
+    if (Math.abs(pos.string - string1) === 1) {
+      candidates.push(pos);
     }
   }
 
