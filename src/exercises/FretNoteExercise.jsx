@@ -55,8 +55,8 @@ export default function FretNoteExercise() {
 
   return (
     <ExerciseLayout
-      title="Find notes on a fret"
-      prompt={<>Find all <strong>{noteName}</strong> notes on fret {fret}</>}
+      title="Place notes on a fret"
+      prompt={<>Place all <strong>{noteName}</strong> notes on fret {fret}</>}
       feedback={feedbackMessage}
       onNew={() => {
         setPlacedNotes([]);

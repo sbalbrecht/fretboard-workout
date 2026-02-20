@@ -60,11 +60,7 @@ export function getNoteAtFret(string, fret) {
 export function getIntervalNote(rootNote, rootOctave, intervalKey, direction) {
   const semitones = INTERVALS[intervalKey].semitones;
   const rootIndex = NOTES.indexOf(rootNote);
-  const absolute = rootOctave * 12 + rootIndex + (direction === 'ascending' ? semitones : -semitones);
-  return {
-    note: NOTES[((absolute % 12) + 12) % 12],
-    octave: Math.floor(absolute / 12),
-  };
+  return noteFromAbsolute(rootOctave * 12 + rootIndex + (direction === 'ascending' ? semitones : -semitones));
 }
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -129,6 +125,10 @@ export function equalsNote(p, q) {
   return p?.fret === q?.fret && p?.string === q?.string;
 }
 
+export function noteFromAbsolute(abs) {
+  return { note: NOTES[((abs % 12) + 12) % 12], octave: Math.floor(abs / 12) };
+}
+
 export function findNotePositions(note, octave, minFret, maxFret) {
   const positions = [];
   for (let string = 1; string <= 6; string++) {
@@ -140,4 +140,23 @@ export function findNotePositions(note, octave, minFret, maxFret) {
     }
   }
   return positions;
+}
+
+export const isReachable = (pos1, pos2, maxStretch = 4) =>
+  Math.abs(pos1.fret - pos2.fret) <= maxStretch;
+
+export const findReachablePositions = (note, octave, fromPos, minFret, maxFret, maxStretch = 4) =>
+  findNotePositions(note, octave, minFret, maxFret)
+    .filter(p => isReachable(p, fromPos, maxStretch) && !equalsNote(p, fromPos));
+
+export function findNaturalPositions(note, octave, fromPos, minFret, maxFret, maxStretch = 4) {
+  const reachable = findReachablePositions(note, octave, fromPos, minFret, maxFret, maxStretch);
+  if (reachable.length === 0) return [];
+  const minDist = Math.min(...reachable.map(p => Math.abs(p.fret - fromPos.fret)));
+  return reachable.filter(p => Math.abs(p.fret - fromPos.fret) <= minDist + 1);
+}
+
+export function applyAccidental(noteName, offset) {
+  const { letter, accidentalOffset } = parseNoteLetter(noteName);
+  return letter + formatAccidental(accidentalOffset + offset);
 }

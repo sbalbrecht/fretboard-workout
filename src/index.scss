@@ -16,6 +16,11 @@
   --bulma-text-invert-l: var(--bulma-text-05-l);
 }
 
+[data-theme=light],
+.theme-light {
+  --bulma-text-invert-l: var(--bulma-text-100-l);
+}
+
 // Bulma icon svg support
 .icon.is-small svg {
   width: var(--bulma-icon-dimensions-small);

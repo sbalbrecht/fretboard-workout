@@ -10,12 +10,13 @@ import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
 import PlaceMajorIntervalExercise from "./exercises/PlaceMajorIntervalExercise";
 import NameIntervalExercise from "./exercises/NameIntervalExercise";
+import NameCompoundIntervalExercise from "./exercises/NameCompoundIntervalExercise";
 import ThemeSelector from "./components/ThemeSelector";
 import "./App.css";
 
 const exercises = [
   { id: "identify-note", number: 9, name: "Identify the note", component: IdentifyNoteExercise },
-  { id: "fret-notes", number: 10, name: "Find notes on a fret", component: FretNoteExercise },
+  { id: "fret-notes", number: 10, name: "Place notes on a fret", component: FretNoteExercise },
   { id: "major-scale", number: 11, name: "Place the major scale on a string", component: PlaceMajorScaleExercise },
   { id: "whole-half-steps", number: 12, name: "Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
   { id: "place-steps", number: 13, name: "Place whole and half steps", component: PlaceStepExercise },
@@ -23,6 +24,7 @@ const exercises = [
   { id: "place-interval", number: 17, name: "Place major and perfect intervals", component: PlaceMajorIntervalExercise },
   { id: "interval", number: 18, name: "Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
   { id: "name-interval", number: 19, name: "Name the interval", component: NameIntervalExercise },
+  { id: "name-compound-interval", number: 21, name: "Name the compound interval", component: NameCompoundIntervalExercise },
 ];
 
 function getIdFromHash() {

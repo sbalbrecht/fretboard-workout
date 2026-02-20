@@ -1,13 +1,12 @@
 import { useState, useMemo, useCallback } from "react";
 import { Fretboard } from "../components/Fretboard";
 import ExerciseLayout from "../components/ExerciseLayout";
-import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone } from "../utils/music";
+import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone, noteFromAbsolute, findNaturalPositions } from "../utils/music";
 import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
 function generateExercise() {
-  const MAX_FRET_DISTANCE = 5;
   const string1 = getRandomInt(1, 6);
   const fret1 = getRandomInt(0, MAX_FRET);
   const isWhole = Math.random() < 0.5;
@@ -16,26 +15,22 @@ function generateExercise() {
 
   const note1 = getNoteAtFret(string1, fret1);
   const abs1 = absoluteSemitone(note1.note, note1.octave);
+  const startPos = { string: string1, fret: fret1 };
 
   const candidates = [];
 
   for (const direction of ["up", "down"]) {
     const targetAbs = direction === "up" ? abs1 + semitones : abs1 - semitones;
+    const target = noteFromAbsolute(targetAbs);
 
-    // Same string
     const sameFret = direction === "up" ? fret1 + semitones : fret1 - semitones;
     if (sameFret >= 0 && sameFret <= MAX_FRET) {
       candidates.push({ string: string1, fret: sameFret, isSameString: true, direction });
     }
 
-    // Adjacent strings
-    for (const s2 of [string1 - 1, string1 + 1]) {
-      if (s2 < 1 || s2 > 6) continue;
-      const open2 = getNoteAtFret(s2, 0);
-      const openAbs2 = absoluteSemitone(open2.note, open2.octave);
-      const f2 = targetAbs - openAbs2;
-      if (f2 >= 0 && f2 <= MAX_FRET && Math.abs(f2 - fret1) <= MAX_FRET_DISTANCE) {
-        candidates.push({ string: s2, fret: f2, isSameString: false, direction });
+    for (const pos of findNaturalPositions(target.note, target.octave, startPos, 0, MAX_FRET)) {
+      if (Math.abs(pos.string - string1) === 1) {
+        candidates.push({ ...pos, isSameString: false, direction });
       }
     }
   }

@@ -129,27 +129,49 @@ export const Fretboard = forwardRef(
 
     const applyWindowFixes = useCallback(() => {
       if (!fretboardRef.current || fretOffset === 0) return;
+      fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
+      fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
+          (_d, i) => `${i + 1 + fretOffset}`
+      );
+    }, [fretOffset]);
+
+    const applyInlays = useCallback(() => {
+      if (!fretboardRef.current) return;
       const wrapper = fretboardRef.current.wrapper;
-      const fretboardColor = cssVar('--bulma-text');
-      const middleFretColor = cssVar('--bulma-danger');
+      wrapper.select('.fret-inlays').remove();
 
-      wrapper.select('.frets').select('line').attr('stroke-width', 1);
+      const stringNodes = wrapper.select('.strings').selectAll('line').nodes();
+      if (stringNodes.length === 0) return;
 
-      const realMiddleLineIdx = 12 - fretOffset;
-      wrapper.select('.frets').selectAll('line').attr('stroke', (_d, i) => {
-        if (i === 0) return fretboardColor;
-        if (i === realMiddleLineIdx) return middleFretColor;
-        return fretboardColor;
-      }).attr('stroke-width', (_d, i) => {
-        if (i === 0) return 1;
-        if (i === realMiddleLineIdx) return 3;
-        return 1;
+      const yPositions = stringNodes.map(n => parseFloat(n.getAttribute('y1')));
+      const topY = Math.min(...yPositions);
+      const bottomY = Math.max(...yPositions);
+      const span = bottomY - topY;
+
+      const fretLineNodes = wrapper.select('.frets').selectAll('line').nodes();
+      const fretCenterX = (d) => {
+        const x0 = parseFloat(fretLineNodes[d - 1].getAttribute('x1'));
+        const x1 = parseFloat(fretLineNodes[d].getAttribute('x1'));
+        return `${(x0 + x1) / 2}%`;
+      };
+
+      const visibleFretCount = fretLineNodes.length - 1;
+      const inlayColor = hslPrimary('text', 0.3);
+      const group = wrapper.insert('g', '.dots').attr('class', 'fret-inlays');
+      const r = 6;
+      [3, 5, 7, 9, 15, 17, 19, 21].forEach(realFret => {
+        const d = realFret - fretOffset;
+        if (d < 1 || d > visibleFretCount) return;
+        group.append('circle').attr('cx', fretCenterX(d)).attr('cy', topY + span / 2).attr('r', r).attr('fill', inlayColor);
       });
 
-      const realMiddleNumIdx = 12 - fretOffset - 1;
-      wrapper.select('.fret-numbers').selectAll('text')
-        .text((_d, i) => `${i + 1 + fretOffset}`)
-        .attr('fill', (_d, i) => i === realMiddleNumIdx ? middleFretColor : fretboardColor);
+      [12, 24].forEach(realFret => {
+        const d = realFret - fretOffset;
+        if (d < 1 || d > visibleFretCount) return;
+        const x = fretCenterX(d);
+        group.append('circle').attr('cx', x).attr('cy', topY + span / 3).attr('r', r).attr('fill', inlayColor);
+        group.append('circle').attr('cx', x).attr('cy', topY + (span * 2) / 3).attr('r', r).attr('fill', inlayColor);
+      });
     }, [fretOffset]);
 
     const renderDots = useCallback(() => {
@@ -160,8 +182,9 @@ export const Fretboard = forwardRef(
         : allDots;
       fretboardRef.current.setDots(transformedDots).render();
       fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
+      applyInlays();
       applyWindowFixes();
-    }, [permanentNotes, fretOffset, applyWindowFixes]);
+    }, [permanentNotes, fretOffset, applyInlays, applyWindowFixes]);
 
     renderRef.current = renderDots;
 
@@ -291,7 +314,7 @@ export const Fretboard = forwardRef(
         showFretNumbers,
         scaleFrets,
         highlightRadius: 5,
-        highlightPadding: 12,
+        highlightPadding: 9,
         highlightStroke: cssVar('--bulma-success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
@@ -299,7 +322,8 @@ export const Fretboard = forwardRef(
         stringColor: fretboardColor,
         fretColor: fretboardColor,
         nutColor: fretboardColor,
-        middleFretColor: cssVar('--bulma-danger'), // fixme not used given fretWindow fixes?
+        middleFretWidth: 1,
+        middleFretColor: fretboardColor, // fixme not used given fretWindow fixes?
         font: cssVar('--bulma-family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),

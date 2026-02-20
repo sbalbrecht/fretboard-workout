@@ -6,7 +6,7 @@ import {
   MAX_FRET,
   getNoteAtFret,
   getIntervalNote,
-  findNotePositions,
+  findReachablePositions,
   getRandomInt,
   equalsNote,
 } from "../utils/music";
@@ -18,17 +18,13 @@ function generateExercise() {
   const string = getRandomInt(1, 6);
   const fret = getRandomInt(0, MAX_FRET);
   const root = getNoteAtFret(string, fret);
-  const searchMin = Math.max(0, fret - 4);
-  const searchMax = Math.min(MAX_FRET, fret + 4);
+  const rootPos = { string, fret };
 
   const validChoices = [];
   for (const intervalKey of INTERVAL_KEYS) {
     for (const direction of ["ascending", "descending"]) {
       const target = getIntervalNote(root.note, root.octave, intervalKey, direction);
-      const hasPosition = findNotePositions(
-        target.note, target.octave, searchMin, searchMax
-      ).some((p) => !(p.string === string && p.fret === fret));
-      if (hasPosition) {
+      if (findReachablePositions(target.note, target.octave, rootPos, 0, MAX_FRET).length > 0) {
         validChoices.push({ intervalKey, direction });
       }
     }
@@ -36,11 +32,9 @@ function generateExercise() {
 
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
   const target = getIntervalNote(root.note, root.octave, choice.intervalKey, choice.direction);
-  const correctPositions = findNotePositions(
-    target.note, target.octave, searchMin, searchMax
-  ).filter((p) => !(p.string === string && p.fret === fret));
+  const correctPositions = findReachablePositions(target.note, target.octave, rootPos, 0, MAX_FRET);
   return {
-    rootPosition: { string, fret },
+    rootPosition: rootPos,
     rootNote: root.note,
     intervalKey: choice.intervalKey,
     direction: choice.direction,
