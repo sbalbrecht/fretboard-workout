@@ -15,13 +15,13 @@ import {
 } from "../utils/music";
 
 const COMPOUND_INTERVALS = [
-  { degree: 9, simpleDegree: 2, baseSemitones: 14 },
-  { degree: 10, simpleDegree: 3, baseSemitones: 16 },
-  { degree: 11, simpleDegree: 4, baseSemitones: 17 },
-  { degree: 12, simpleDegree: 5, baseSemitones: 19 },
-  { degree: 13, simpleDegree: 6, baseSemitones: 21 },
-  { degree: 14, simpleDegree: 7, baseSemitones: 23 },
-  { degree: 15, simpleDegree: 8, baseSemitones: 24 },
+  { degree: 9, semitones: 14 },
+  { degree: 10, semitones: 16 },
+  { degree: 11, semitones: 17 },
+  { degree: 12, semitones: 19 },
+  { degree: 13, semitones: 21 },
+  { degree: 14, semitones: 23 },
+  { degree: 15, semitones: 24 },
 ];
 
 const qualityOptions = [
@@ -55,7 +55,7 @@ function generateExercise() {
   const candidates = [];
 
   for (const interval of COMPOUND_INTERVALS) {
-    const scaleNote = scaleNames[(interval.simpleDegree - 1) % 7];
+    const scaleNote = scaleNames[(interval.degree - 8) % 7];
 
     for (const q of QUALITY_OFFSETS) {
       if (interval.degree === 15 && q.offset !== 0) continue;
@@ -64,7 +64,7 @@ function generateExercise() {
       const targetDisplayName = applyAccidental(scaleNote, q.offset);
       if (targetDisplayName.length > 2) continue;
 
-      const targetAbs = rootAbs + interval.baseSemitones + q.offset;
+      const targetAbs = rootAbs + interval.semitones + q.offset;
       const target = noteFromAbsolute(targetAbs);
       const positions = findNaturalPositions(target.note, target.octave, rootPos, 0, MAX_FRET);
 
@@ -150,7 +150,7 @@ export default function NameCompoundIntervalExercise() {
       <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
 
       <div className="field">
-        <label className="label">Quality</label>
+        <label className="label">Select the interval quality</label>
         <ChoiceButtonGroup
           options={qualityOptions}
           selected={selectedQuality}
@@ -161,7 +161,7 @@ export default function NameCompoundIntervalExercise() {
       </div>
 
       <div className="field">
-        <label className="label">Degree</label>
+        <label className="label">Select the interval degree</label>
         <ChoiceButtonGroup
           options={degreeOptions}
           selected={selectedDegree}

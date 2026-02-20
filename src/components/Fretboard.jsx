@@ -131,7 +131,7 @@ export const Fretboard = forwardRef(
       if (!fretboardRef.current || fretOffset === 0) return;
       fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
       fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
-          (_d, i) => `${i + 1 + fretOffset}`
+        (_d, i) => `${i + 1 + fretOffset}`
       );
     }, [fretOffset]);
 
@@ -322,6 +322,7 @@ export const Fretboard = forwardRef(
         stringColor: fretboardColor,
         fretColor: fretboardColor,
         nutColor: fretboardColor,
+        bottomPadding: 0,
         middleFretWidth: 1,
         middleFretColor: fretboardColor, // fixme not used given fretWindow fixes?
         font: cssVar('--bulma-family-primary'),
