@@ -80,7 +80,7 @@ function generateExercise() {
   return { bottomNote, topNote, answerDegree: degree, answerOffset: offset };
 }
 
-export default function NameIntervalExercise() {
+export default function NameSimpleIntervalExercise() {
   const [exercise, setExercise] = useState(() => generateExercise());
   const [selectedDegree, setSelectedDegree] = useState(null);
   const [selectedOffset, setSelectedOffset] = useState(null);

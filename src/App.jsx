@@ -9,7 +9,7 @@ import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
 import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
 import PlaceMajorIntervalExercise from "./exercises/PlaceMajorIntervalExercise";
-import NameIntervalExercise from "./exercises/NameIntervalExercise";
+import NameSimpleIntervalExercise from "./exercises/NameSimpleIntervalExercise";
 import NameCompoundIntervalExercise from "./exercises/NameCompoundIntervalExercise";
 import ThemeSelector from "./components/ThemeSelector";
 import "./App.css";
@@ -23,7 +23,7 @@ const exercises = [
   { id: "identify-interval", number: 16, name: "Identify major and perfect intervals", component: IdentifyIntervalExercise },
   { id: "place-interval", number: 17, name: "Place major and perfect intervals", component: PlaceMajorIntervalExercise },
   { id: "interval", number: 18, name: "Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
-  { id: "name-interval", number: 19, name: "Name the interval", component: NameIntervalExercise },
+  { id: "name-interval", number: 19, name: "Name the interval", component: NameSimpleIntervalExercise },
   { id: "name-compound-interval", number: 21, name: "Name the compound interval", component: NameCompoundIntervalExercise },
 ];
 
