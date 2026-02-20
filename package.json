@@ -9,13 +9,14 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "postinstall": "patch-package",
-    "build-bulma": "sass --load-path=node_modules src/index.sass src/index.css",
+    "build-bulma": "sass --load-path=node_modules src/index.scss src/index.css",
     "start": "npm run build-bulma -- --watch"
   },
   "dependencies": {
     "@chordbook/charts": "^0.0.2",
     "@moonwave99/fretboard.js": "^0.2.13",
     "bulma": "^1.0.4",
+    "lucide-react": "^0.575.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sass": "^1.97.3"

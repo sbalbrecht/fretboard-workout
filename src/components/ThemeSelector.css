@@ -1,0 +1,51 @@
+.dropdown-trigger>button {
+  border: none;
+  box-shadow: none;
+  transition-property: background-color, border-color;
+}
+
+.button.light:hover {
+  background-color: hsl(var(--bulma-warning-h), var(--bulma-warning-s), var(--bulma-warning-light-l));
+}
+
+.button.dark:hover {
+  background-color: hsl(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-dark-l));
+}
+
+.dropdown-menu {
+  min-width: 11rem;
+}
+
+.dropdown-content {
+  border-radius: 1.5rem;
+  border: 1px solid var(--bulma-scheme-main-ter);
+}
+
+.theme-item {
+  border-radius: 0.75rem;
+  transition-duration: var(--bulma-duration);
+}
+
+.dropdown.light .light:hover {
+  background-color: hsl(var(--bulma-warning-h), var(--bulma-warning-s), var(--bulma-warning-light-l));
+}
+
+.dropdown.light .dark:hover {
+  background-color: hsl(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-light-l));
+}
+
+.dropdown.light .system:hover {
+  background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-light-l));
+}
+
+.dropdown.dark .light:hover {
+  background-color: hsl(var(--bulma-warning-h), var(--bulma-warning-s), var(--bulma-warning-dark-l));
+}
+
+.dropdown.dark .dark:hover {
+  background-color: hsl(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-dark-l));
+}
+
+.dropdown.dark .system:hover {
+  background-color: hsl(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-dark-l));
+}
