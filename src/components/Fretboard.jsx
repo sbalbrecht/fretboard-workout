@@ -169,8 +169,8 @@ export const Fretboard = forwardRef(
         const d = realFret - fretOffset;
         if (d < 1 || d > visibleFretCount) return;
         const x = fretCenterX(d);
-        group.append('circle').attr('cx', x).attr('cy', topY + span / 3).attr('r', r).attr('fill', inlayColor);
-        group.append('circle').attr('cx', x).attr('cy', topY + (span * 2) / 3).attr('r', r).attr('fill', inlayColor);
+        group.append('circle').attr('cx', x).attr('cy', topY + (span * 3) / 10).attr('r', r).attr('fill', inlayColor);
+        group.append('circle').attr('cx', x).attr('cy', topY + (span * 7) / 10).attr('r', r).attr('fill', inlayColor);
       });
     }, [fretOffset]);
 
