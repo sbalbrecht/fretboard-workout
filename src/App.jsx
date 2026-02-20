@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import useCssReady from "./hooks/useCssReady";
 import PlaceAugDimIntervalExercise from "./exercises/PlaceAugDimIntervalExercise";
 import IdentifyWholeHalfStepExercise from "./exercises/IdentifyWholeHalfStepExercise";
@@ -103,14 +104,14 @@ function App() {
         <div className="is-flex is-justify-content-space-between mt-5">
           {activeId !== exercises[0].id &&
             <button className="button" onClick={() => navigate(exercises[exercises.findIndex((e) => e.id === activeId) - 1].id)}>
-              <span className="icon">←</span><span>Previous Exercise</span>
+              <span className="icon is-small"><ChevronLeft /></span><span>Previous Exercise</span>
             </button>
           }
           <span />
           {activeId !== exercises.at(-1).id &&
             <button className="button" onClick={() => navigate(exercises[exercises.findIndex((e) => e.id === activeId) + 1].id)}>
               <span>Next Exercise</span>
-              <span className="icon">→</span>
+              <span className="icon is-small"><ChevronRight /></span>
             </button>
           }
         </div>

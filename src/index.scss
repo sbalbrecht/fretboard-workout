@@ -1,0 +1,33 @@
+@forward "bulma/sass/elements/icon";
+@use "bulma/sass" with ($family-primary: '"Roboto", sans-serif');
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+// FIXME: Bulma bug — --bulma-text-invert-l is not overridden in dark mode.
+// text-l flips from 29% to 71% but invert stays at text-100-l (99%), giving light-on-light.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bulma-text-invert-l: var(--bulma-text-05-l);
+  }
+}
+
+[data-theme=dark],
+.theme-dark {
+  --bulma-text-invert-l: var(--bulma-text-05-l);
+}
+
+// Bulma icon svg support
+.icon.is-small svg {
+  width: var(--bulma-icon-dimensions-small);
+  height: var(--bulma-icon-dimensions-small);
+}
+
+.icon.is-medium svg {
+  width: var(--bulma-icon-dimensions-medium);
+  height: var(--bulma-icon-dimensions-medium);
+}
+
+.icon.is-large svg {
+  width: var(--bulma-icon-dimensions-large);
+  height: var(--bulma-icon-dimensions-large);
+}
