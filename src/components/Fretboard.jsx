@@ -291,7 +291,7 @@ export const Fretboard = forwardRef(
         showFretNumbers,
         scaleFrets,
         highlightRadius: 5,
-        highlightPadding: 12,
+        highlightPadding: 9,
         highlightStroke: cssVar('--bulma-success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
