@@ -1,18 +1,19 @@
-import { useState, useMemo, useCallback } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import { MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone, noteFromAbsolute, findReachablePositions } from "../utils/music";
-import { computePlacementFeedback } from "../utils/feedback";
+import { useCallback, useMemo, useState } from 'react';
+
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { computePlacementFeedback } from '../utils/feedback';
+import { absoluteSemitone, equalsNote, findReachablePositions, getNoteAtFret, getRandomInt, MAX_FRET, noteFromAbsolute } from '../utils/music';
 
 const INTERVAL_OPTIONS = [
-  { label: "P1", semitones: 0 },
-  { label: "MA2", semitones: 2 },
-  { label: "MA3", semitones: 4 },
-  { label: "P4", semitones: 5 },
-  { label: "P5", semitones: 7 },
-  { label: "MA6", semitones: 9 },
-  { label: "MA7", semitones: 11 },
-  { label: "P8", semitones: 12 },
+  { label: 'P1', semitones: 0 },
+  { label: 'MA2', semitones: 2 },
+  { label: 'MA3', semitones: 4 },
+  { label: 'P4', semitones: 5 },
+  { label: 'P5', semitones: 7 },
+  { label: 'MA6', semitones: 9 },
+  { label: 'MA7', semitones: 11 },
+  { label: 'P8', semitones: 12 },
 ];
 
 function generateExercise() {
@@ -24,9 +25,9 @@ function generateExercise() {
 
   const validChoices = [];
   for (const interval of INTERVAL_OPTIONS) {
-    const directions = interval.semitones === 0 ? [null] : ["ascending", "descending"];
+    const directions = interval.semitones === 0 ? [null] : ['ascending', 'descending'];
     for (const direction of directions) {
-      const offset = direction === "descending" ? -interval.semitones : interval.semitones;
+      const offset = direction === 'descending' ? -interval.semitones : interval.semitones;
       const target = noteFromAbsolute(rootAbs + offset);
       if (findReachablePositions(target.note, target.octave, rootPos, 0, MAX_FRET).length > 0) {
         validChoices.push({ interval, direction });
@@ -35,7 +36,7 @@ function generateExercise() {
   }
 
   const choice = validChoices[getRandomInt(0, validChoices.length - 1)];
-  const offset = choice.direction === "descending" ? -choice.interval.semitones : choice.interval.semitones;
+  const offset = choice.direction === 'descending' ? -choice.interval.semitones : choice.interval.semitones;
   const target = noteFromAbsolute(rootAbs + offset);
   const correctPositions = findReachablePositions(target.note, target.octave, rootPos, 0, MAX_FRET);
   return {
@@ -77,7 +78,7 @@ export default function PlaceMajorIntervalExercise() {
   return (
     <ExerciseLayout
       title="Place major and perfect intervals"
-      prompt={<>Place each possible <strong>{direction ? `${direction} ` : ""}{interval.label}</strong> within reach of the starting note.</>}
+      prompt={<>Place each possible <strong>{direction ? `${direction} ` : ''}{interval.label}</strong> within reach of the starting note.</>}
       feedback={feedbackMessage}
       onNew={() => {
         setPlacedNotes([]);

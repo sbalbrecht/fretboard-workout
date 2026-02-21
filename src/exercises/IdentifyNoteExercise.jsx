@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt } from "../utils/music";
+import { useMemo, useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { getNoteAtFret, getRandomInt, MAX_FRET, NOTES } from '../utils/music';
 
 const noteOptions = NOTES.map((note) => ({ value: note, label: note }));
 
@@ -39,7 +40,7 @@ export default function IdentifyNoteExercise() {
 
   const feedbackMessage = submitted
     ? isCorrect
-      ? "Correct!"
+      ? 'Correct!'
       : `Wrong — it was ${noteName}`
     : null;
 

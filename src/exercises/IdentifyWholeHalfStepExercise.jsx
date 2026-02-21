@@ -1,12 +1,13 @@
-import { useState, useMemo } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { MAX_FRET, getNoteAtFret, getRandomInt, absoluteSemitone, noteFromAbsolute, findNaturalPositions } from "../utils/music";
+import { useMemo, useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { absoluteSemitone, findNaturalPositions, getNoteAtFret, getRandomInt, MAX_FRET, noteFromAbsolute } from '../utils/music';
 
 const stepOptions = [
-  { value: "whole", label: "Whole" },
-  { value: "half", label: "Half" },
+  { value: 'whole', label: 'Whole' },
+  { value: 'half', label: 'Half' },
 ];
 
 function generateExercise() {
@@ -14,7 +15,7 @@ function generateExercise() {
   const fret1 = getRandomInt(0, MAX_FRET);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
-  const answer = isWhole ? "whole" : "half";
+  const answer = isWhole ? 'whole' : 'half';
 
   const note1 = getNoteAtFret(string1, fret1);
   const abs1 = absoluteSemitone(note1.note, note1.octave);
@@ -93,10 +94,9 @@ export default function IdentifyWholeHalfStepExercise() {
 
   const feedbackMessage = submitted
     ? isCorrect
-      ? "Correct!"
+      ? 'Correct!'
       : `Wrong — it was a ${answer} step`
     : null;
-
 
   return (
     <ExerciseLayout

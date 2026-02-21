@@ -1,18 +1,19 @@
 import {
-  useState,
-  useRef,
-  useEffect,
-  useImperativeHandle,
-  forwardRef,
-  useCallback,
-  useMemo,
-} from "react";
-import {
   Fretboard as FretboardJS,
   GUITAR_TUNINGS,
-} from "@moonwave99/fretboard.js";
-import { canHover } from "../utils/device";
-import { equalsNote } from "../utils/music";
+} from '@moonwave99/fretboard.js';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import { canHover } from '../utils/device';
+import { equalsNote } from '../utils/music';
 
 function cssVar(name, prefix = 'bulma-') {
   return getComputedStyle(document.documentElement).getPropertyValue(`--${prefix}${name}`).trim();
@@ -137,7 +138,9 @@ export const Fretboard = forwardRef(
     const fretOffset = windowInfo ? windowInfo.startFret : 0;
 
     const applyWindowFixes = useCallback(() => {
-      if (!fretboardRef.current || fretOffset === 0) return;
+      if (!fretboardRef.current) return;
+      fretboardRef.current.wrapper.selectAll('.highlight-areas rect').attr('stroke-width', 3);
+      if (fretOffset === 0) return;
       fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
       fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
         (_d, i) => `${i + 1 + fretOffset}`
@@ -209,7 +212,7 @@ export const Fretboard = forwardRef(
           : [...interactive.placedNotes];
       }
       renderDots();
-    }, [interactive?.placedNotes, interactive?.submitted, renderDots]);
+    }, [interactive, interactive?.placedNotes, interactive?.submitted, renderDots]);
 
     function handleInteractiveMove(pos) {
       const ctx = interactiveRef.current;
@@ -285,7 +288,7 @@ export const Fretboard = forwardRef(
     useEffect(() => {
       if (!containerRef.current) return;
 
-      containerRef.current.innerHTML = "";
+      containerRef.current.innerHTML = '';
 
       const fretCount = windowInfo ? windowInfo.visibleFretCount : 15;
       const svgWidth = fretCount * SVG_PER_FRET;
@@ -301,8 +304,8 @@ export const Fretboard = forwardRef(
         fretCount,
         showFretNumbers: true,
         scaleFrets: false,
-        highlightRadius: 5,
-        highlightPadding: 9,
+        highlightRadius: 11,
+        highlightPadding: 11,
         highlightStroke: hslTint('success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
@@ -327,20 +330,20 @@ export const Fretboard = forwardRef(
 
       const isInteractive = !!interactiveRef.current;
       if (isInteractive) {
-        fretboard.on("click", (pos) => handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset }));
+        fretboard.on('click', (pos) => handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset }));
         if (canHover) {
-          fretboard.on("mousemove", (pos) => handleInteractiveMove({ ...pos, fret: pos.fret + fretOffset }));
-          fretboard.on("mouseleave", () => handleInteractiveLeave());
+          fretboard.on('mousemove', (pos) => handleInteractiveMove({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on('mouseleave', () => handleInteractiveLeave());
         }
       } else {
         if (onClick) {
-          fretboard.on("click", (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on('click', (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
         }
         if (onMouseMove && canHover) {
-          fretboard.on("mousemove", (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on('mousemove', (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
         }
         if (onMouseLeave && canHover) {
-          fretboard.on("mouseleave", (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on('mouseleave', (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
         }
       }
 
@@ -381,4 +384,4 @@ export const Fretboard = forwardRef(
   }
 );
 
-Fretboard.displayName = "Fretboard";
+Fretboard.displayName = 'Fretboard';

@@ -1,8 +1,9 @@
-import { useState, useMemo, useCallback } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import { MAX_FRET, getNoteAtFret, getRandomInt, getMajorScaleNoteNames, preferredScaleRoot } from "../utils/music";
-import { computePlacementFeedback } from "../utils/feedback";
+import { useCallback, useMemo, useState } from 'react';
+
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { computePlacementFeedback } from '../utils/feedback';
+import { getMajorScaleNoteNames, getNoteAtFret, getRandomInt, MAX_FRET, preferredScaleRoot } from '../utils/music';
 
 const MAJOR_SCALE_SEMITONES = [2, 4, 5, 7, 9, 11, 12];
 
@@ -43,7 +44,7 @@ export default function PlaceMajorScaleExercise() {
   );
 
   const getText = useCallback(
-    (pos, type) => type === "wrong" ? getNoteAtFret(pos.string, pos.fret).note : fretToScaleName[pos.fret],
+    (pos, type) => type === 'wrong' ? getNoteAtFret(pos.string, pos.fret).note : fretToScaleName[pos.fret],
     [fretToScaleName]
   );
 

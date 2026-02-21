@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
 
-const CSS_CANARY = "--bulma-info-h";
+const CSS_CANARY = '--bulma-info-h';
 
 function isCssLoaded() {
   return !!getComputedStyle(document.documentElement).getPropertyValue(CSS_CANARY).trim();

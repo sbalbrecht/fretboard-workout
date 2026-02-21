@@ -1,4 +1,4 @@
-import { getNoteAtFret, equalsNote } from "./music";
+import { equalsNote, getNoteAtFret } from './music';
 
 function defaultGetText(pos) {
   return getNoteAtFret(pos.string, pos.fret).note;
@@ -13,7 +13,7 @@ export function computePlacementFeedback(placedNotes, correctPositions, getText 
     if (isCorrect) correctCount++;
     feedbackDots.push({
       ...note,
-      text: getText(note, isCorrect ? "correct" : "wrong"),
+      text: getText(note, isCorrect ? 'correct' : 'wrong'),
       variant: isCorrect ? 'correct' : 'wrong',
     });
   }
@@ -24,7 +24,7 @@ export function computePlacementFeedback(placedNotes, correctPositions, getText 
       missedCount++;
       feedbackDots.push({
         ...pos,
-        text: getText(pos, "missed"),
+        text: getText(pos, 'missed'),
         variant: 'missed',
       });
     }
@@ -34,13 +34,13 @@ export function computePlacementFeedback(placedNotes, correctPositions, getText 
 
   let message;
   if (wrongCount === 0 && missedCount === 0) {
-    message = "All correct!";
+    message = 'All correct!';
   } else {
     const parts = [];
     if (correctCount > 0) parts.push(`${correctCount} correct`);
     if (wrongCount > 0) parts.push(`${wrongCount} wrong`);
     if (missedCount > 0) parts.push(`${missedCount} missed`);
-    message = parts.join(", ");
+    message = parts.join(', ');
   }
 
   return { feedbackDots, message };

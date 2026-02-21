@@ -1,30 +1,32 @@
-import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import useCssReady from "./hooks/useCssReady";
-import PlaceAugDimIntervalExercise from "./exercises/PlaceAugDimIntervalExercise";
-import IdentifyWholeHalfStepExercise from "./exercises/IdentifyWholeHalfStepExercise";
-import PlaceFretNoteExercise from "./exercises/PlaceFretNoteExercise";
-import PlaceStepExercise from "./exercises/PlaceStepExercise";
-import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
-import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
-import IdentifyIntervalExercise from "./exercises/IdentifyIntervalExercise";
-import PlaceMajorIntervalExercise from "./exercises/PlaceMajorIntervalExercise";
-import NameSimpleIntervalExercise from "./exercises/NameSimpleIntervalExercise";
-import NameCompoundIntervalExercise from "./exercises/NameCompoundIntervalExercise";
-import ThemeSelector from "./components/ThemeSelector";
-import "./App.css";
+import './App.css';
+
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+import ThemeSelector from './components/ThemeSelector';
+import IdentifyIntervalExercise from './exercises/IdentifyIntervalExercise';
+import IdentifyNoteExercise from './exercises/IdentifyNoteExercise';
+import IdentifyWholeHalfStepExercise from './exercises/IdentifyWholeHalfStepExercise';
+import NameCompoundIntervalExercise from './exercises/NameCompoundIntervalExercise';
+import NameSimpleIntervalExercise from './exercises/NameSimpleIntervalExercise';
+import PlaceAugDimIntervalExercise from './exercises/PlaceAugDimIntervalExercise';
+import PlaceFretNoteExercise from './exercises/PlaceFretNoteExercise';
+import PlaceMajorIntervalExercise from './exercises/PlaceMajorIntervalExercise';
+import PlaceMajorScaleExercise from './exercises/PlaceMajorScaleExercise';
+import PlaceStepExercise from './exercises/PlaceStepExercise';
+import useCssReady from './hooks/useCssReady';
 
 const exercises = [
-  { id: "identify-note", number: 9, name: "Identify the note", component: IdentifyNoteExercise },
-  { id: "fret-notes", number: 10, name: "Place notes on a fret", component: PlaceFretNoteExercise },
-  { id: "major-scale", number: 11, name: "Place the major scale on a string", component: PlaceMajorScaleExercise },
-  { id: "whole-half-steps", number: 12, name: "Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
-  { id: "place-steps", number: 13, name: "Place whole and half steps", component: PlaceStepExercise },
-  { id: "identify-interval", number: 16, name: "Identify major and perfect intervals", component: IdentifyIntervalExercise },
-  { id: "place-interval", number: 17, name: "Place major and perfect intervals", component: PlaceMajorIntervalExercise },
-  { id: "interval", number: 18, name: "Place augmented and diminished intervals", component: PlaceAugDimIntervalExercise },
-  { id: "name-interval", number: 19, name: "Name the interval", component: NameSimpleIntervalExercise },
-  { id: "name-compound-interval", number: 21, name: "Name the compound interval", component: NameCompoundIntervalExercise },
+  { id: 'identify-note', number: 9, name: 'Identify the note', component: IdentifyNoteExercise },
+  { id: 'fret-notes', number: 10, name: 'Place notes on a fret', component: PlaceFretNoteExercise },
+  { id: 'major-scale', number: 11, name: 'Place the major scale on a string', component: PlaceMajorScaleExercise },
+  { id: 'whole-half-steps', number: 12, name: 'Identify whole and half steps', component: IdentifyWholeHalfStepExercise },
+  { id: 'place-steps', number: 13, name: 'Place whole and half steps', component: PlaceStepExercise },
+  { id: 'identify-interval', number: 16, name: 'Identify major and perfect intervals', component: IdentifyIntervalExercise },
+  { id: 'place-interval', number: 17, name: 'Place major and perfect intervals', component: PlaceMajorIntervalExercise },
+  { id: 'interval', number: 18, name: 'Place augmented and diminished intervals', component: PlaceAugDimIntervalExercise },
+  { id: 'name-interval', number: 19, name: 'Name the interval', component: NameSimpleIntervalExercise },
+  { id: 'name-compound-interval', number: 21, name: 'Name the compound interval', component: NameCompoundIntervalExercise },
 ];
 
 function getIdFromHash() {
@@ -40,8 +42,8 @@ function App() {
 
   useEffect(() => {
     const onHashChange = () => setActiveId(getIdFromHash());
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   const navigate = (id) => {

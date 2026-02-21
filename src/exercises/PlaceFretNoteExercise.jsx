@@ -1,8 +1,9 @@
-import { useState, useMemo, useCallback } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import { getNoteAtFret, getRandomInt } from "../utils/music";
-import { computePlacementFeedback } from "../utils/feedback";
+import { useCallback, useMemo, useState } from 'react';
+
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { computePlacementFeedback } from '../utils/feedback';
+import { getNoteAtFret, getRandomInt } from '../utils/music';
 
 function generateExercise() {
   const fret = getRandomInt(1, 12);

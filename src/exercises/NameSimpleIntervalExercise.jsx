@@ -1,17 +1,18 @@
-import { useState } from "react";
-import ExerciseLayout from "../components/ExerciseLayout";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { getRandomInt } from "../utils/music";
+import { useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { getRandomInt } from '../utils/music';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PITCHES = [0, 2, 4, 5, 7, 9, 11];
 const DEGREE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 const ACCIDENTAL_OPTIONS = [
-  { label: "bb", offset: -2 },
-  { label: "b", offset: -1 },
-  { label: "♮", offset: 0 },
-  { label: "#", offset: 1 },
-  { label: "𝄪", offset: 2 },
+  { label: 'bb', offset: -2 },
+  { label: 'b', offset: -1 },
+  { label: '♮', offset: 0 },
+  { label: '#', offset: 1 },
+  { label: '𝄪', offset: 2 },
 ];
 const ABBREVIATIONS = [
   { semitones: 0, name: 'Perfect 1st', symbol: '1' },
@@ -38,15 +39,15 @@ const qualityOptions = ACCIDENTAL_OPTIONS.map(({ label, offset }) => ({ value: o
 const degreeOptions = DEGREE_OPTIONS.map((deg) => ({ value: deg, label: String(deg) }));
 
 function formatNoteAcc(offset) {
-  if (offset === 0) return "";
-  if (offset >= 2) return "𝄪";
-  if (offset === 1) return "#";
-  if (offset === -1) return "b";
-  return "bb";
+  if (offset === 0) return '';
+  if (offset >= 2) return '𝄪';
+  if (offset === 1) return '#';
+  if (offset === -1) return 'b';
+  return 'bb';
 }
 
 function formatIntervalName(degree, offset) {
-  const acc = offset === -2 ? "bb" : offset === -1 ? "b" : offset === 1 ? "#" : offset === 2 ? "𝄪" : "";
+  const acc = offset === -2 ? 'bb' : offset === -1 ? 'b' : offset === 1 ? '#' : offset === 2 ? '𝄪' : '';
   return acc + degree;
 }
 
@@ -93,7 +94,7 @@ export default function NameSimpleIntervalExercise() {
 
   const feedbackMessage = submitted
     ? isCorrect
-      ? "Correct!"
+      ? 'Correct!'
       : `Wrong — it was ${formatIntervalName(answerDegree, answerOffset)}`
     : null;
 

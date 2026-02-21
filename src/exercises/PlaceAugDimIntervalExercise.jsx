@@ -1,16 +1,17 @@
-import { useState, useMemo, useCallback } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
+import { useCallback, useMemo, useState } from 'react';
+
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { computePlacementFeedback } from '../utils/feedback';
 import {
+  equalsNote,
+  findReachablePositions,
+  getIntervalNote,
+  getNoteAtFret,
+  getRandomInt,
   INTERVALS,
   MAX_FRET,
-  getNoteAtFret,
-  getIntervalNote,
-  findReachablePositions,
-  getRandomInt,
-  equalsNote,
-} from "../utils/music";
-import { computePlacementFeedback } from "../utils/feedback";
+} from '../utils/music';
 
 const INTERVAL_KEYS = Object.keys(INTERVALS);
 
@@ -22,7 +23,7 @@ function generateExercise() {
 
   const validChoices = [];
   for (const intervalKey of INTERVAL_KEYS) {
-    for (const direction of ["ascending", "descending"]) {
+    for (const direction of ['ascending', 'descending']) {
       const target = getIntervalNote(root.note, root.octave, intervalKey, direction);
       if (findReachablePositions(target.note, target.octave, rootPos, 0, MAX_FRET).length > 0) {
         validChoices.push({ intervalKey, direction });

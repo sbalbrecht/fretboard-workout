@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { RotateCw, Settings, X } from "lucide-react";
+import { RotateCw, Settings, X } from 'lucide-react';
+import { useState } from 'react';
 
 export default function ExerciseLayout({ title, prompt, settings, controls, feedback, children, onNew, onSubmit }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
