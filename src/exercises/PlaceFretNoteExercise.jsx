@@ -26,7 +26,7 @@ function generateExercise() {
   };
 }
 
-export default function FretNoteExercise() {
+export default function PlaceFretNoteExercise() {
   const [exercise, setExercise] = useState(() => generateExercise());
   const [placedNotes, setPlacedNotes] = useState([]);
   const [submitted, setSubmitted] = useState(false);

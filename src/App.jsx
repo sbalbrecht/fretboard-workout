@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import useCssReady from "./hooks/useCssReady";
 import PlaceAugDimIntervalExercise from "./exercises/PlaceAugDimIntervalExercise";
 import IdentifyWholeHalfStepExercise from "./exercises/IdentifyWholeHalfStepExercise";
-import FretNoteExercise from "./exercises/FretNoteExercise";
+import PlaceFretNoteExercise from "./exercises/PlaceFretNoteExercise";
 import PlaceStepExercise from "./exercises/PlaceStepExercise";
 import IdentifyNoteExercise from "./exercises/IdentifyNoteExercise";
 import PlaceMajorScaleExercise from "./exercises/PlaceMajorScaleExercise";
@@ -16,7 +16,7 @@ import "./App.css";
 
 const exercises = [
   { id: "identify-note", number: 9, name: "Identify the note", component: IdentifyNoteExercise },
-  { id: "fret-notes", number: 10, name: "Place notes on a fret", component: FretNoteExercise },
+  { id: "fret-notes", number: 10, name: "Place notes on a fret", component: PlaceFretNoteExercise },
   { id: "major-scale", number: 11, name: "Place the major scale on a string", component: PlaceMajorScaleExercise },
   { id: "whole-half-steps", number: 12, name: "Identify whole and half steps", component: IdentifyWholeHalfStepExercise },
   { id: "place-steps", number: 13, name: "Place whole and half steps", component: PlaceStepExercise },
