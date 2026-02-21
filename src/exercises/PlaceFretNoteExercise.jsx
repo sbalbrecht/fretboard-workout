@@ -43,7 +43,7 @@ export default function PlaceFretNoteExercise() {
     [fret]
   );
 
-  const { feedbackDots: permanentNotes, message: feedbackMessage } = useMemo(
+  const { feedbackDots: fixedDots, message: feedbackMessage } = useMemo(
     () => submitted ? computePlacementFeedback(placedNotes, correctPositions) : { feedbackDots: [], message: null },
     [submitted, placedNotes, correctPositions]
   );
@@ -78,7 +78,7 @@ export default function PlaceFretNoteExercise() {
       }
     >
       <Fretboard
-        permanentNotes={permanentNotes}
+        fixedDots={fixedDots}
         highlightAreas={highlightAreas}
         fretWindow={fretWindow}
         interactive={{

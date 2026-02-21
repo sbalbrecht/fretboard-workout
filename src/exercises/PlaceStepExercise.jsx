@@ -61,11 +61,11 @@ export default function PlaceStepExercise() {
     [correctPosition, startPosition]
   );
 
-  const permanentNotes = useMemo(() => {
+  const fixedDots = useMemo(() => {
     const startDot = {
       string: startPosition.string,
       fret: startPosition.fret,
-      variant: 'permanent',
+      variant: 'fixed',
     };
 
     if (!submitted) return [startDot];
@@ -149,7 +149,7 @@ export default function PlaceStepExercise() {
       }
     >
       <Fretboard
-        permanentNotes={permanentNotes}
+        fixedDots={fixedDots}
         fretWindow={fretWindow}
         interactive={{
           multi: false,

@@ -56,11 +56,11 @@ export default function IdentifyWholeHalfStepExercise() {
 
   const isCorrect = userAnswer === answer;
 
-  const permanentNotes = useMemo(() => {
+  const fixedDots = useMemo(() => {
     if (!submitted) {
       return [
-        { string: note1.string, fret: note1.fret, variant: 'permanent' },
-        { string: note2.string, fret: note2.fret, variant: 'permanent' },
+        { string: note1.string, fret: note1.fret, variant: 'fixed' },
+        { string: note2.string, fret: note2.fret, variant: 'fixed' },
       ];
     }
 
@@ -113,7 +113,7 @@ export default function IdentifyWholeHalfStepExercise() {
         setSubmitted(true);
       }}
     >
-      <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
+      <Fretboard fixedDots={fixedDots} fretWindow={fretWindow} />
 
       <div className="field">
         <label className="label">Select the step</label>

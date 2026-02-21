@@ -64,8 +64,8 @@ export default function PlaceMajorIntervalExercise() {
     [submitted, placedNotes, correctPositions]
   );
 
-  const permanentNotes = useMemo(() => [
-    { ...rootPosition, variant: 'permanent', ...(submitted && { text: rootNote, isRevealed: true }) },
+  const fixedDots = useMemo(() => [
+    { ...rootPosition, variant: 'fixed', ...(submitted && { text: rootNote, isRevealed: true }) },
     ...feedbackDots,
   ], [rootPosition, submitted, rootNote, feedbackDots]);
 
@@ -99,7 +99,7 @@ export default function PlaceMajorIntervalExercise() {
       }
     >
       <Fretboard
-        permanentNotes={permanentNotes}
+        fixedDots={fixedDots}
         fretWindow={fretWindow}
         interactive={{
           multi: true,

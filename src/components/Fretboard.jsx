@@ -31,7 +31,7 @@ function defaultDotFill({ variant }) {
     case 'correct': return cssVar('--bulma-success');
     case 'wrong': return cssVar('--bulma-danger');
     case 'missed': return cssVar('--bulma-warning');
-    case 'permanent': return cssVar('--bulma-text');
+    case 'fixed': return cssVar('--bulma-text');
     case 'preview': return hslPrimary('info', 0.35);
     case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
     default: return cssVar('--bulma-info');
@@ -43,7 +43,7 @@ function defaultDotStrokeColor({ variant }) {
     case 'correct': return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
     case 'wrong': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
     case 'missed': return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-    case 'permanent': return cssVar('--bulma-text');
+    case 'fixed': return cssVar('--bulma-text');
     case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
     case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
     default: return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
@@ -55,7 +55,7 @@ function defaultDotFontColor({ variant, isRevealed }) {
     case 'correct': return cssVar('--bulma-success-invert');
     case 'wrong': return cssVar('--bulma-danger-invert');
     case 'missed': return cssVar('--bulma-warning-invert');
-    case 'permanent': return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
+    case 'fixed': return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
     case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
     case 'removable': return cssVar('--bulma-danger-invert');
     default: return cssVar('--bulma-info-invert');
@@ -112,7 +112,7 @@ function useThemeKey() {
 }
 
 export const Fretboard = forwardRef(
-  ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ options = {}, fixedDots = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const themeKey = useThemeKey();
 
     const containerRef = useRef(null);
@@ -179,7 +179,7 @@ export const Fretboard = forwardRef(
 
     const renderDots = useCallback(() => {
       if (!fretboardRef.current) return;
-      const allDots = [...permanentNotes, ...dotsRef.current];
+      const allDots = [...fixedDots, ...dotsRef.current];
       const transformedDots = fretOffset > 0
         ? allDots.map(d => ({ ...d, fret: d.fret - fretOffset }))
         : allDots;
@@ -187,7 +187,7 @@ export const Fretboard = forwardRef(
       fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
       applyInlays();
       applyWindowFixes();
-    }, [permanentNotes, fretOffset, applyInlays, applyWindowFixes]);
+    }, [fixedDots, fretOffset, applyInlays, applyWindowFixes]);
 
     renderRef.current = renderDots;
 
@@ -378,7 +378,7 @@ export const Fretboard = forwardRef(
 
     useEffect(() => {
       renderDots();
-    }, [permanentNotes, renderDots]);
+    }, [fixedDots, renderDots]);
 
     useImperativeHandle(
       ref,
