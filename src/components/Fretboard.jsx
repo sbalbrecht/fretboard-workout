@@ -26,8 +26,7 @@ function hslPrimary(tint, alpha = 1) {
   return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
 }
 
-function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
+function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
   if (isCorrect) return cssVar('--bulma-success');
   if (isWrong) return cssVar('--bulma-danger');
   if (isMissed) return cssVar('--bulma-warning');
@@ -37,8 +36,7 @@ function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent
   return cssVar('--bulma-info');
 }
 
-function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
+function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
   if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
   if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
   if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
@@ -48,8 +46,7 @@ function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPe
   return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
 }
 
-function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
+function defaultDotFontColor({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
   if (isCorrect) return cssVar('--bulma-success-invert');
   if (isWrong) return cssVar('--bulma-danger-invert');
   if (isMissed) return cssVar('--bulma-warning-invert');
