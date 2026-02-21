@@ -1,18 +1,19 @@
-import { useState, useMemo } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
+import { useMemo, useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
 import {
-  MAX_FRET,
+  absoluteSemitone,
+  applyAccidental,
+  findNaturalPositions,
+  getMajorScaleNoteNames,
   getNoteAtFret,
   getRandomInt,
-  absoluteSemitone,
+  MAX_FRET,
   noteFromAbsolute,
-  findNaturalPositions,
   preferredScaleRoot,
-  getMajorScaleNoteNames,
-  applyAccidental,
-} from "../utils/music";
+} from '../utils/music';
 
 const COMPOUND_INTERVALS = [
   { degree: 9, semitones: 14 },
@@ -25,9 +26,9 @@ const COMPOUND_INTERVALS = [
 ];
 
 const qualityOptions = [
-  { value: "b", label: "\u266D" },
-  { value: "", label: "\u266E" },
-  { value: "#", label: "\u266F" },
+  { value: 'b', label: '\u266D' },
+  { value: '', label: '\u266E' },
+  { value: '#', label: '\u266F' },
 ];
 
 const degreeOptions = COMPOUND_INTERVALS.map(({ degree }) => ({
@@ -36,12 +37,12 @@ const degreeOptions = COMPOUND_INTERVALS.map(({ degree }) => ({
 }));
 
 const QUALITY_OFFSETS = [
-  { value: "b", offset: -1 },
-  { value: "", offset: 0 },
-  { value: "#", offset: 1 },
+  { value: 'b', offset: -1 },
+  { value: '', offset: 0 },
+  { value: '#', offset: 1 },
 ];
 
-const QUALITY_LABELS = { "b": "\u266D", "": "\u266E", "#": "\u266F" };
+const QUALITY_LABELS = { 'b': '\u266D', '': '\u266E', '#': '\u266F' };
 
 function generateExercise() {
   const rootString = getRandomInt(1, 6);
@@ -125,7 +126,7 @@ export default function NameCompoundIntervalExercise() {
   const answerLabel = `${QUALITY_LABELS[qualityAnswer]}${degreeAnswer}`;
   const feedbackMessage = submitted
     ? isCorrect
-      ? "Correct!"
+      ? 'Correct!'
       : `Wrong \u2014 it was ${answerLabel}`
     : null;
 

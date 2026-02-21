@@ -1,8 +1,9 @@
-import { useState, useMemo, useCallback } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import { NOTES, MAX_FRET, getNoteAtFret, getRandomInt, equalsNote, absoluteSemitone, noteFromAbsolute, findNaturalPositions } from "../utils/music";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
+import { useCallback, useMemo, useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { absoluteSemitone, equalsNote, findNaturalPositions, getNoteAtFret, getRandomInt, MAX_FRET, noteFromAbsolute, NOTES } from '../utils/music';
 
 const noteOptions = NOTES.map(note => ({ value: note, label: note }));
 
@@ -11,7 +12,7 @@ function generateExercise() {
   const fret1 = getRandomInt(0, MAX_FRET);
   const isWhole = Math.random() < 0.5;
   const semitones = isWhole ? 2 : 1;
-  const stepName = isWhole ? "whole" : "half";
+  const stepName = isWhole ? 'whole' : 'half';
 
   const note1 = getNoteAtFret(string1, fret1);
   const abs1 = absoluteSemitone(note1.note, note1.octave);
@@ -19,11 +20,11 @@ function generateExercise() {
 
   const candidates = [];
 
-  for (const direction of ["up", "down"]) {
-    const targetAbs = direction === "up" ? abs1 + semitones : abs1 - semitones;
+  for (const direction of ['up', 'down']) {
+    const targetAbs = direction === 'up' ? abs1 + semitones : abs1 - semitones;
     const target = noteFromAbsolute(targetAbs);
 
-    const sameFret = direction === "up" ? fret1 + semitones : fret1 - semitones;
+    const sameFret = direction === 'up' ? fret1 + semitones : fret1 - semitones;
     if (sameFret >= 0 && sameFret <= MAX_FRET) {
       candidates.push({ string: string1, fret: sameFret, isSameString: true, direction });
     }
@@ -44,7 +45,7 @@ function generateExercise() {
     targetNoteName: targetNote.note,
     stepName,
     direction: pick.direction,
-    stringLabel: pick.isSameString ? "the same string" : `string ${pick.string}`,
+    stringLabel: pick.isSameString ? 'the same string' : `string ${pick.string}`,
   };
 }
 
@@ -107,12 +108,12 @@ export default function PlaceStepExercise() {
     const positionCorrect = placedNotes[0] && equalsNote(placedNotes[0], correctPosition);
     const noteCorrect = selectedNote === targetNoteName;
 
-    if (positionCorrect && noteCorrect) return "Correct!";
+    if (positionCorrect && noteCorrect) return 'Correct!';
 
     const parts = [];
     if (!positionCorrect) parts.push(`wrong position — the correct fret was ${correctPosition.fret}`);
     if (!noteCorrect) parts.push(`wrong note name — it was ${targetNoteName}`);
-    return parts.map((p, i) => (i === 0 ? p.charAt(0).toUpperCase() + p.slice(1) : p)).join("; ");
+    return parts.map((p, i) => (i === 0 ? p.charAt(0).toUpperCase() + p.slice(1) : p)).join('; ');
   }, [submitted, placedNotes, correctPosition, selectedNote, targetNoteName]);
 
   const fretWindow = useMemo(

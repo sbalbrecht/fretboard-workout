@@ -1,18 +1,19 @@
-import { useState, useMemo } from "react";
-import { Fretboard } from "../components/Fretboard";
-import ExerciseLayout from "../components/ExerciseLayout";
-import ChoiceButtonGroup from "../components/ChoiceButtonGroup";
-import { MAX_FRET, getNoteAtFret, getRandomInt, absoluteSemitone, noteFromAbsolute, findNaturalPositions } from "../utils/music";
+import { useMemo, useState } from 'react';
+
+import ChoiceButtonGroup from '../components/ChoiceButtonGroup';
+import ExerciseLayout from '../components/ExerciseLayout';
+import { Fretboard } from '../components/Fretboard';
+import { absoluteSemitone, findNaturalPositions, getNoteAtFret, getRandomInt, MAX_FRET, noteFromAbsolute } from '../utils/music';
 
 const INTERVAL_OPTIONS = [
-  { name: "P1", semitones: 0 },
-  { name: "MA2", semitones: 2 },
-  { name: "MA3", semitones: 4 },
-  { name: "P4", semitones: 5 },
-  { name: "P5", semitones: 7 },
-  { name: "MA6", semitones: 9 },
-  { name: "MA7", semitones: 11 },
-  { name: "P8", semitones: 12 },
+  { name: 'P1', semitones: 0 },
+  { name: 'MA2', semitones: 2 },
+  { name: 'MA3', semitones: 4 },
+  { name: 'P4', semitones: 5 },
+  { name: 'P5', semitones: 7 },
+  { name: 'MA6', semitones: 9 },
+  { name: 'MA7', semitones: 11 },
+  { name: 'P8', semitones: 12 },
 ];
 const intervalOptions = INTERVAL_OPTIONS.map(({ name }) => ({ value: name, label: name }));
 
@@ -91,7 +92,7 @@ export default function IdentifyIntervalExercise() {
 
   const feedbackMessage = submitted
     ? isCorrect
-      ? "Correct!"
+      ? 'Correct!'
       : `Wrong — it was a ${answer}`
     : null;
 
