@@ -23,7 +23,7 @@ function hsl(h, s, l, a = 1) {
 }
 
 function hslTint(tint, l = null, a = 1) {
-  if (!l && a === 1) return cssVar(`${tint}`);
+  if (!l && a === 1) return cssVar(tint);
   return hsl(
     cssVar(`${tint}-h`),
     cssVar(`${tint}-s`),
@@ -332,7 +332,7 @@ export const Fretboard = forwardRef(
         nutColor: fretboardColor,
         bottomPadding: 0,
         middleFretWidth: 1,
-        middleFretColor: fretboardColor, // fixme not used given fretWindow fixes?
+        middleFretColor: fretboardColor,
         font: cssVar('family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
