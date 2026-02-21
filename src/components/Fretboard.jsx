@@ -137,7 +137,9 @@ export const Fretboard = forwardRef(
     const fretOffset = windowInfo ? windowInfo.startFret : 0;
 
     const applyWindowFixes = useCallback(() => {
-      if (!fretboardRef.current || fretOffset === 0) return;
+      if (!fretboardRef.current) return;
+      fretboardRef.current.wrapper.selectAll('.highlight-areas rect').attr('stroke-width', 3);
+      if (fretOffset === 0) return;
       fretboardRef.current.wrapper.select('.frets').select('line').attr('stroke-width', 1);
       fretboardRef.current.wrapper.select('.fret-numbers').selectAll('text').text(
         (_d, i) => `${i + 1 + fretOffset}`
@@ -301,8 +303,8 @@ export const Fretboard = forwardRef(
         fretCount,
         showFretNumbers: true,
         scaleFrets: false,
-        highlightRadius: 5,
-        highlightPadding: 9,
+        highlightRadius: 11,
+        highlightPadding: 11,
         highlightStroke: hslTint('success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
