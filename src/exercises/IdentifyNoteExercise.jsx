@@ -22,14 +22,13 @@ export default function IdentifyNoteExercise() {
   const isCorrect = selectedNote === noteName;
 
   const permanentNotes = useMemo(() => {
-    const dot = { string, fret, isPermanent: true };
+    const dot = { string, fret, variant: 'permanent' };
     if (!submitted) return [dot];
     return [{
       ...dot,
       text: noteName,
       isRevealed: true,
-      isCorrect,
-      isWrong: !isCorrect,
+      variant: isCorrect ? 'correct' : 'wrong',
     }];
   }, [string, fret, noteName, submitted, isCorrect]);
 

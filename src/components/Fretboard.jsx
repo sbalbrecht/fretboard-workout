@@ -26,34 +26,40 @@ function hslPrimary(tint, alpha = 1) {
   return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
 }
 
-function defaultDotFill({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isCorrect) return cssVar('--bulma-success');
-  if (isWrong) return cssVar('--bulma-danger');
-  if (isMissed) return cssVar('--bulma-warning');
-  if (isPermanent) return cssVar('--bulma-text');
-  if (isPreview) return hslPrimary('info', 0.35);
-  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
-  return cssVar('--bulma-info');
+function defaultDotFill({ variant }) {
+  switch (variant) {
+    case 'correct': return cssVar('--bulma-success');
+    case 'wrong': return cssVar('--bulma-danger');
+    case 'missed': return cssVar('--bulma-warning');
+    case 'permanent': return cssVar('--bulma-text');
+    case 'preview': return hslPrimary('info', 0.35);
+    case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
+    default: return cssVar('--bulma-info');
+  }
 }
 
-function defaultDotStrokeColor({ isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
-  if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
-  if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-  if (isPermanent) return cssVar('--bulma-text');
-  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
-  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
-  return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
+function defaultDotStrokeColor({ variant }) {
+  switch (variant) {
+    case 'correct': return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
+    case 'wrong': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
+    case 'missed': return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
+    case 'permanent': return cssVar('--bulma-text');
+    case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
+    case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
+    default: return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
+  }
 }
 
-function defaultDotFontColor({ isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
-  if (isCorrect) return cssVar('--bulma-success-invert');
-  if (isWrong) return cssVar('--bulma-danger-invert');
-  if (isMissed) return cssVar('--bulma-warning-invert');
-  if (isPermanent) return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
-  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
-  if (isRemovable) cssVar('--bulma-danger-invert');
-  return cssVar('--bulma-info-invert');
+function defaultDotFontColor({ variant, isRevealed }) {
+  switch (variant) {
+    case 'correct': return cssVar('--bulma-success-invert');
+    case 'wrong': return cssVar('--bulma-danger-invert');
+    case 'missed': return cssVar('--bulma-warning-invert');
+    case 'permanent': return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
+    case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
+    case 'removable': return cssVar('--bulma-danger-invert');
+    default: return cssVar('--bulma-info-invert');
+  }
 }
 
 const SVG_PER_FRET = 43.75; // 700 / 16
@@ -216,8 +222,7 @@ export const Fretboard = forwardRef(
       const hover = {
         fret: pos.fret,
         string: pos.string,
-        isRemovable: isPlaced,
-        isPreview: !isPlaced,
+        variant: isPlaced ? 'removable' : 'preview',
       };
       hoveredNoteRef.current = hover;
       dotsRef.current = [...ctx.placedNotes, hover];
@@ -245,7 +250,7 @@ export const Fretboard = forwardRef(
           ? ctx.placedNotes.filter(p => !equalsNote(p, pos))
           : [];
         if (canHover) {
-          const hover = { ...pos, isPreview: true };
+          const hover = { ...pos, variant: 'preview' };
           hoveredNoteRef.current = hover;
           dotsRef.current = [...updated, hover];
         } else {
@@ -258,7 +263,7 @@ export const Fretboard = forwardRef(
           ? [...ctx.placedNotes, newNote]
           : [newNote];
         if (canHover) {
-          const hover = { ...pos, isRemovable: true };
+          const hover = { ...pos, variant: 'removable' };
           hoveredNoteRef.current = hover;
           dotsRef.current = [...updated, hover];
         } else {

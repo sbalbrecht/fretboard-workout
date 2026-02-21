@@ -57,32 +57,29 @@ export default function IdentifyIntervalExercise() {
   const permanentNotes = useMemo(() => {
     if (!submitted) {
       return [
-        { string: note1.string, fret: note1.fret, isPermanent: true },
-        { string: note2.string, fret: note2.fret, isPermanent: true },
+        { string: note1.string, fret: note1.fret, variant: 'permanent' },
+        { string: note2.string, fret: note2.fret, variant: 'permanent' },
       ];
     }
 
     const n1 = getNoteAtFret(note1.string, note1.fret);
     const n2 = getNoteAtFret(note2.string, note2.fret);
+    const variant = isCorrect ? 'correct' : 'wrong';
 
     return [
       {
         string: note1.string,
         fret: note1.fret,
         text: n1.note,
-        isPermanent: true,
         isRevealed: true,
-        isCorrect,
-        isWrong: !isCorrect,
+        variant,
       },
       {
         string: note2.string,
         fret: note2.fret,
         text: n2.note,
-        isPermanent: true,
         isRevealed: true,
-        isCorrect,
-        isWrong: !isCorrect,
+        variant,
       },
     ];
   }, [submitted, note1, note2, isCorrect]);

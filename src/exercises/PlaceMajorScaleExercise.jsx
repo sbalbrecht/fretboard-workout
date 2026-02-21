@@ -53,7 +53,7 @@ export default function PlaceMajorScaleExercise() {
   );
 
   const permanentNotes = useMemo(() => [
-    { ...rootPosition, text: rootNote, isPermanent: true, ...(submitted && { isRevealed: true }) },
+    { ...rootPosition, text: rootNote, variant: 'permanent', ...(submitted && { isRevealed: true }) },
     ...feedbackDots,
   ], [rootPosition, rootNote, submitted, feedbackDots]);
 

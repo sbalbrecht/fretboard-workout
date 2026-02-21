@@ -65,7 +65,7 @@ export default function PlaceMajorIntervalExercise() {
   );
 
   const permanentNotes = useMemo(() => [
-    { ...rootPosition, isPermanent: true, ...(submitted && { text: rootNote, isRevealed: true }) },
+    { ...rootPosition, variant: 'permanent', ...(submitted && { text: rootNote, isRevealed: true }) },
     ...feedbackDots,
   ], [rootPosition, submitted, rootNote, feedbackDots]);
 

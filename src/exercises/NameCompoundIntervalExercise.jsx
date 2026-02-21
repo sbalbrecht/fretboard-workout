@@ -106,16 +106,14 @@ export default function NameCompoundIntervalExercise() {
     {
       ...rootPos,
       text: rootDisplayName,
-      isPermanent: true,
       isRevealed: true,
-      ...(submitted && { isCorrect, isWrong: !isCorrect }),
+      variant: submitted ? (isCorrect ? 'correct' : 'wrong') : 'permanent',
     },
     {
       ...targetPos,
       text: targetDisplayName,
-      isPermanent: true,
       isRevealed: true,
-      ...(submitted && { isCorrect, isWrong: !isCorrect }),
+      variant: submitted ? (isCorrect ? 'correct' : 'wrong') : 'permanent',
     },
   ], [rootPos, rootDisplayName, targetPos, targetDisplayName, submitted, isCorrect]);
 
