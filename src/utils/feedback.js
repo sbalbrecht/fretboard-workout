@@ -14,8 +14,7 @@ export function computePlacementFeedback(placedNotes, correctPositions, getText 
     feedbackDots.push({
       ...note,
       text: getText(note, isCorrect ? "correct" : "wrong"),
-      isCorrect,
-      isWrong: !isCorrect,
+      variant: isCorrect ? 'correct' : 'wrong',
     });
   }
 
@@ -26,7 +25,7 @@ export function computePlacementFeedback(placedNotes, correctPositions, getText 
       feedbackDots.push({
         ...pos,
         text: getText(pos, "missed"),
-        isMissed: true,
+        variant: 'missed',
       });
     }
   }

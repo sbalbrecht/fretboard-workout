@@ -52,8 +52,8 @@ export default function PlaceMajorScaleExercise() {
     [submitted, placedNotes, correctPositions, getText]
   );
 
-  const permanentNotes = useMemo(() => [
-    { ...rootPosition, text: rootNote, isPermanent: true, ...(submitted && { isRevealed: true }) },
+  const fixedDots = useMemo(() => [
+    { ...rootPosition, text: rootNote, variant: 'fixed', ...(submitted && { isRevealed: true }) },
     ...feedbackDots,
   ], [rootPosition, rootNote, submitted, feedbackDots]);
 
@@ -90,7 +90,7 @@ export default function PlaceMajorScaleExercise() {
       }
     >
       <Fretboard
-        permanentNotes={permanentNotes}
+        fixedDots={fixedDots}
         fretWindow={fretWindow}
         interactive={{
           multi: true,

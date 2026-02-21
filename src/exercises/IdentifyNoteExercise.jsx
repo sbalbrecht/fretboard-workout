@@ -21,15 +21,14 @@ export default function IdentifyNoteExercise() {
   const { string, fret, noteName } = exercise;
   const isCorrect = selectedNote === noteName;
 
-  const permanentNotes = useMemo(() => {
-    const dot = { string, fret, isPermanent: true };
+  const fixedDots = useMemo(() => {
+    const dot = { string, fret, variant: 'fixed' };
     if (!submitted) return [dot];
     return [{
       ...dot,
       text: noteName,
       isRevealed: true,
-      isCorrect,
-      isWrong: !isCorrect,
+      variant: isCorrect ? 'correct' : 'wrong',
     }];
   }, [string, fret, noteName, submitted, isCorrect]);
 
@@ -59,7 +58,7 @@ export default function IdentifyNoteExercise() {
         setSubmitted(true);
       }}
     >
-      <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
+      <Fretboard fixedDots={fixedDots} fretWindow={fretWindow} />
 
       <div className="field">
         <label className="label">Select the note's name</label>

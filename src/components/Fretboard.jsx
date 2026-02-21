@@ -14,49 +14,58 @@ import {
 import { canHover } from "../utils/device";
 import { equalsNote } from "../utils/music";
 
-function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function cssVar(name, prefix = 'bulma-') {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--${prefix}${name}`).trim();
 }
 
 function hsl(h, s, l, a = 1) {
   return `hsl(${h}, ${s}, ${l}, ${a})`;
 }
 
-function hslPrimary(tint, alpha = 1) {
-  return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
+function hslTint(tint, l = null, a = 1) {
+  if (!l && a === 1) return cssVar(tint);
+  return hsl(
+    cssVar(`${tint}-h`),
+    cssVar(`${tint}-s`),
+    cssVar(`${tint}-${l ? `${l}-` : ''}l`),
+    a
+  );
 }
 
-function defaultDotFill({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
-  if (isCorrect) return cssVar('--bulma-success');
-  if (isWrong) return cssVar('--bulma-danger');
-  if (isMissed) return cssVar('--bulma-warning');
-  if (isPermanent) return cssVar('--bulma-text');
-  if (isPreview) return hslPrimary('info', 0.35);
-  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
-  return cssVar('--bulma-info');
+function defaultDotFill({ variant }) {
+  switch (variant) {
+    case 'correct': return hslTint('success');
+    case 'wrong': return hslTint('danger');
+    case 'missed': return hslTint('warning');
+    case 'fixed': return hslTint('text');
+    case 'preview': return hslTint('info', null, 0.35);
+    case 'removable': return hslTint('danger', 'light');
+    default: return hslTint('info');
+  }
 }
 
-function defaultDotStrokeColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
-  if (isCorrect) return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
-  if (isWrong) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
-  if (isMissed) return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-  if (isPermanent) return cssVar('--bulma-text');
-  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
-  if (isRemovable) return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
-  return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
+function defaultDotStrokeColor({ variant }) {
+  switch (variant) {
+    case 'correct': return hslTint('success', '35');
+    case 'wrong': return hslTint('danger', '35');
+    case 'missed': return hslTint('warning', '35');
+    case 'fixed': return hslTint('text');
+    case 'preview': return hslTint('info', '35', 0.35);
+    case 'removable': return hslTint('danger', '70');
+    default: return hslTint('info', '35');
+  }
 }
 
-function defaultDotFontColor({ isInvisible, isCorrect, isWrong, isMissed, isPermanent, isRevealed, isPreview, isRemovable }) {
-  if (isInvisible) return 'transparent';
-  if (isCorrect) return cssVar('--bulma-success-invert');
-  if (isWrong) return cssVar('--bulma-danger-invert');
-  if (isMissed) return cssVar('--bulma-warning-invert');
-  if (isPermanent) return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
-  if (isPreview) return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
-  if (isRemovable) cssVar('--bulma-danger-invert');
-  return cssVar('--bulma-info-invert');
+function defaultDotFontColor({ variant, isRevealed }) {
+  switch (variant) {
+    case 'correct': return hslTint('success-invert');
+    case 'wrong': return hslTint('danger-invert');
+    case 'missed': return hslTint('warning-invert');
+    case 'fixed': return hslTint(isRevealed ? 'text-invert' : 'text');
+    case 'preview': return hslTint('info', 'invert', 0.35);
+    case 'removable': return hslTint('danger-invert');
+    default: return hslTint('info-invert');
+  }
 }
 
 const SVG_PER_FRET = 43.75; // 700 / 16
@@ -109,7 +118,7 @@ function useThemeKey() {
 }
 
 export const Fretboard = forwardRef(
-  ({ options = {}, permanentNotes = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ fixedDots = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const themeKey = useThemeKey();
 
     const containerRef = useRef(null);
@@ -156,7 +165,7 @@ export const Fretboard = forwardRef(
       };
 
       const visibleFretCount = fretLineNodes.length - 1;
-      const inlayColor = hslPrimary('text', 0.3);
+      const inlayColor = hslTint('text', null, 0.3);
       const group = wrapper.insert('g', '.dots').attr('class', 'fret-inlays');
       const r = 6;
       [3, 5, 7, 9, 15, 17, 19, 21].forEach(realFret => {
@@ -176,7 +185,7 @@ export const Fretboard = forwardRef(
 
     const renderDots = useCallback(() => {
       if (!fretboardRef.current) return;
-      const allDots = [...permanentNotes, ...dotsRef.current];
+      const allDots = [...fixedDots, ...dotsRef.current];
       const transformedDots = fretOffset > 0
         ? allDots.map(d => ({ ...d, fret: d.fret - fretOffset }))
         : allDots;
@@ -184,7 +193,7 @@ export const Fretboard = forwardRef(
       fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
       applyInlays();
       applyWindowFixes();
-    }, [permanentNotes, fretOffset, applyInlays, applyWindowFixes]);
+    }, [fixedDots, fretOffset, applyInlays, applyWindowFixes]);
 
     renderRef.current = renderDots;
 
@@ -219,8 +228,7 @@ export const Fretboard = forwardRef(
       const hover = {
         fret: pos.fret,
         string: pos.string,
-        isRemovable: isPlaced,
-        isPreview: !isPlaced,
+        variant: isPlaced ? 'removable' : 'preview',
       };
       hoveredNoteRef.current = hover;
       dotsRef.current = [...ctx.placedNotes, hover];
@@ -248,7 +256,7 @@ export const Fretboard = forwardRef(
           ? ctx.placedNotes.filter(p => !equalsNote(p, pos))
           : [];
         if (canHover) {
-          const hover = { ...pos, isPreview: true };
+          const hover = { ...pos, variant: 'preview' };
           hoveredNoteRef.current = hover;
           dotsRef.current = [...updated, hover];
         } else {
@@ -261,7 +269,7 @@ export const Fretboard = forwardRef(
           ? [...ctx.placedNotes, newNote]
           : [newNote];
         if (canHover) {
-          const hover = { ...pos, isRemovable: true };
+          const hover = { ...pos, variant: 'removable' };
           hoveredNoteRef.current = hover;
           dotsRef.current = [...updated, hover];
         } else {
@@ -279,43 +287,23 @@ export const Fretboard = forwardRef(
 
       containerRef.current.innerHTML = "";
 
-      const {
-        tuning = GUITAR_TUNINGS.default,
-        fretCount: optionsFretCount = 15,
-        crop: optionsCrop = false,
-        showFretNumbers = true,
-        dotSize,
-        dotFill = defaultDotFill,
-        dotStrokeColor = defaultDotStrokeColor,
-        dotStrokeWidth,
-        dotText = dot => dot.text || '',
-        dotTextSize = 12,
-        height,
-        scaleFrets = false,
-        font,
-      } = options;
-
-      const fretCount = windowInfo ? windowInfo.visibleFretCount : optionsFretCount;
-      const crop = windowInfo ? false : optionsCrop;
-
+      const fretCount = windowInfo ? windowInfo.visibleFretCount : 15;
       const svgWidth = fretCount * SVG_PER_FRET;
       const svgViewBoxWidth = svgWidth + SVG_H_PADDING;
-      const maxWidth = svgViewBoxWidth * DESKTOP_SCALE;
-      const minWidth = svgViewBoxWidth * MOBILE_MIN_SCALE;
 
-      containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
-      containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
+      containerRef.current.style.setProperty('--fb-max-width', `${svgViewBoxWidth * DESKTOP_SCALE}px`);
+      containerRef.current.style.setProperty('--fb-min-width', `${svgViewBoxWidth * MOBILE_MIN_SCALE}px`);
 
-      const fretboardColor = cssVar('--bulma-text');
+      const fretboardColor = hslTint('text');
       const fretboard = new FretboardJS({
         el: containerRef.current,
-        tuning,
+        tuning: GUITAR_TUNINGS.default,
         fretCount,
-        showFretNumbers,
-        scaleFrets,
+        showFretNumbers: true,
+        scaleFrets: false,
         highlightRadius: 5,
         highlightPadding: 9,
-        highlightStroke: cssVar('--bulma-success'),
+        highlightStroke: hslTint('success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
         fretNumbersColor: fretboardColor,
@@ -324,18 +312,14 @@ export const Fretboard = forwardRef(
         nutColor: fretboardColor,
         bottomPadding: 0,
         middleFretWidth: 1,
-        middleFretColor: fretboardColor, // fixme not used given fretWindow fixes?
-        font: cssVar('--bulma-family-primary'),
-        crop,
-        ...(dotSize !== undefined && { dotSize }),
-        ...(dotFill !== undefined && { dotFill }),
-        ...(dotStrokeColor !== undefined && { dotStrokeColor }),
-        ...(dotStrokeWidth !== undefined && { dotStrokeWidth }),
-        ...(dotText !== undefined && { dotText }),
-        ...(dotTextSize !== undefined && { dotTextSize }),
+        middleFretColor: fretboardColor,
+        font: cssVar('family-primary'),
+        crop: false,
+        dotFill: defaultDotFill,
+        dotStrokeColor: defaultDotStrokeColor,
+        dotText: dot => dot.text || '',
+        dotTextSize: 12,
         width: svgWidth,
-        ...(height !== undefined && { height }),
-        ...(font !== undefined && { font }),
       });
 
       fretboard.render();
@@ -372,11 +356,11 @@ export const Fretboard = forwardRef(
       applyWindowFixes();
 
       return () => fretboard.removeEventListeners;
-    }, [options, windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
+    }, [windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
 
     useEffect(() => {
       renderDots();
-    }, [permanentNotes, renderDots]);
+    }, [fixedDots, renderDots]);
 
     useImperativeHandle(
       ref,

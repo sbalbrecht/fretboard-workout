@@ -61,11 +61,11 @@ export default function PlaceStepExercise() {
     [correctPosition, startPosition]
   );
 
-  const permanentNotes = useMemo(() => {
+  const fixedDots = useMemo(() => {
     const startDot = {
       string: startPosition.string,
       fret: startPosition.fret,
-      isPermanent: true,
+      variant: 'fixed',
     };
 
     if (!submitted) return [startDot];
@@ -85,18 +85,16 @@ export default function PlaceStepExercise() {
       feedbackDots.push({
         ...placed,
         text: getNoteAtFret(placed.string, placed.fret).note,
-        isCorrect: isPositionCorrect,
-        isWrong: !isPositionCorrect,
+        variant: isPositionCorrect ? 'correct' : 'wrong',
       });
     }
 
-    // Show missed position if wrong or not placed
     if (!placed || placed.fret !== correctPosition.fret || placed.string !== correctPosition.string) {
       feedbackDots.push({
         string: correctPosition.string,
         fret: correctPosition.fret,
         text: targetNoteName,
-        isMissed: true,
+        variant: 'missed',
       });
     }
 
@@ -151,7 +149,7 @@ export default function PlaceStepExercise() {
       }
     >
       <Fretboard
-        permanentNotes={permanentNotes}
+        fixedDots={fixedDots}
         fretWindow={fretWindow}
         interactive={{
           multi: false,

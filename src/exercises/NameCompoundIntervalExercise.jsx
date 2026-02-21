@@ -102,20 +102,18 @@ export default function NameCompoundIntervalExercise() {
   const { rootPos, rootDisplayName, targetPos, targetDisplayName, degreeAnswer, qualityAnswer } = exercise;
   const isCorrect = selectedDegree === degreeAnswer && selectedQuality === qualityAnswer;
 
-  const permanentNotes = useMemo(() => [
+  const fixedDots = useMemo(() => [
     {
       ...rootPos,
       text: rootDisplayName,
-      isPermanent: true,
       isRevealed: true,
-      ...(submitted && { isCorrect, isWrong: !isCorrect }),
+      variant: submitted ? (isCorrect ? 'correct' : 'wrong') : 'fixed',
     },
     {
       ...targetPos,
       text: targetDisplayName,
-      isPermanent: true,
       isRevealed: true,
-      ...(submitted && { isCorrect, isWrong: !isCorrect }),
+      variant: submitted ? (isCorrect ? 'correct' : 'wrong') : 'fixed',
     },
   ], [rootPos, rootDisplayName, targetPos, targetDisplayName, submitted, isCorrect]);
 
@@ -147,7 +145,7 @@ export default function NameCompoundIntervalExercise() {
         setSubmitted(true);
       }}
     >
-      <Fretboard permanentNotes={permanentNotes} fretWindow={fretWindow} />
+      <Fretboard fixedDots={fixedDots} fretWindow={fretWindow} />
 
       <div className="field">
         <label className="label">Select the interval quality</label>
