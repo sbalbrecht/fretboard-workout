@@ -14,51 +14,57 @@ import {
 import { canHover } from "../utils/device";
 import { equalsNote } from "../utils/music";
 
-function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function cssVar(name, prefix = 'bulma-') {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--${prefix}${name}`).trim();
 }
 
 function hsl(h, s, l, a = 1) {
   return `hsl(${h}, ${s}, ${l}, ${a})`;
 }
 
-function hslPrimary(tint, alpha = 1) {
-  return hsl(cssVar(`--bulma-${tint}-h`), cssVar(`--bulma-${tint}-s`), cssVar(`--bulma-${tint}-l`), alpha);
+function hslTint(tint, l = null, a = 1) {
+  if (!l && a === 1) return cssVar(`${tint}`);
+  return hsl(
+    cssVar(`${tint}-h`),
+    cssVar(`${tint}-s`),
+    cssVar(`${tint}-${l ? `${l}-` : ''}l`),
+    a
+  );
 }
 
 function defaultDotFill({ variant }) {
   switch (variant) {
-    case 'correct': return cssVar('--bulma-success');
-    case 'wrong': return cssVar('--bulma-danger');
-    case 'missed': return cssVar('--bulma-warning');
-    case 'fixed': return cssVar('--bulma-text');
-    case 'preview': return hslPrimary('info', 0.35);
-    case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-light-l'));
-    default: return cssVar('--bulma-info');
+    case 'correct': return hslTint('success');
+    case 'wrong': return hslTint('danger');
+    case 'missed': return hslTint('warning');
+    case 'fixed': return hslTint('text');
+    case 'preview': return hslTint('info', null, 0.35);
+    case 'removable': return hslTint('danger', 'light');
+    default: return hslTint('info');
   }
 }
 
 function defaultDotStrokeColor({ variant }) {
   switch (variant) {
-    case 'correct': return hsl(cssVar('--bulma-success-h'), cssVar('--bulma-success-s'), cssVar('--bulma-success-35-l'));
-    case 'wrong': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-35-l'));
-    case 'missed': return hsl(cssVar('--bulma-warning-h'), cssVar('--bulma-warning-s'), cssVar('--bulma-warning-35-l'));
-    case 'fixed': return cssVar('--bulma-text');
-    case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'), 0.35);
-    case 'removable': return hsl(cssVar('--bulma-danger-h'), cssVar('--bulma-danger-s'), cssVar('--bulma-danger-70-l'));
-    default: return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-35-l'));
+    case 'correct': return hslTint('success', '35');
+    case 'wrong': return hslTint('danger', '35');
+    case 'missed': return hslTint('warning', '35');
+    case 'fixed': return hslTint('text');
+    case 'preview': return hslTint('info', '35', 0.35);
+    case 'removable': return hslTint('danger', '70');
+    default: return hslTint('info', '35');
   }
 }
 
 function defaultDotFontColor({ variant, isRevealed }) {
   switch (variant) {
-    case 'correct': return cssVar('--bulma-success-invert');
-    case 'wrong': return cssVar('--bulma-danger-invert');
-    case 'missed': return cssVar('--bulma-warning-invert');
-    case 'fixed': return cssVar(isRevealed ? '--bulma-text-invert' : '--bulma-text');
-    case 'preview': return hsl(cssVar('--bulma-info-h'), cssVar('--bulma-info-s'), cssVar('--bulma-info-invert-l'), 0.35);
-    case 'removable': return cssVar('--bulma-danger-invert');
-    default: return cssVar('--bulma-info-invert');
+    case 'correct': return hslTint('success-invert');
+    case 'wrong': return hslTint('danger-invert');
+    case 'missed': return hslTint('warning-invert');
+    case 'fixed': return hslTint(isRevealed ? 'text-invert' : 'text');
+    case 'preview': return hslTint('info', 'invert', 0.35);
+    case 'removable': return hslTint('danger-invert');
+    default: return hslTint('info-invert');
   }
 }
 
@@ -159,7 +165,7 @@ export const Fretboard = forwardRef(
       };
 
       const visibleFretCount = fretLineNodes.length - 1;
-      const inlayColor = hslPrimary('text', 0.3);
+      const inlayColor = hslTint('text', null, 0.3);
       const group = wrapper.insert('g', '.dots').attr('class', 'fret-inlays');
       const r = 6;
       [3, 5, 7, 9, 15, 17, 19, 21].forEach(realFret => {
@@ -308,7 +314,7 @@ export const Fretboard = forwardRef(
       containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
       containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
 
-      const fretboardColor = cssVar('--bulma-text');
+      const fretboardColor = hslTint('text');
       const fretboard = new FretboardJS({
         el: containerRef.current,
         tuning,
@@ -317,7 +323,7 @@ export const Fretboard = forwardRef(
         scaleFrets,
         highlightRadius: 5,
         highlightPadding: 9,
-        highlightStroke: cssVar('--bulma-success'),
+        highlightStroke: hslTint('success'),
         highlightFill: 'transparent',
         highlightBlendMode: 'normal',
         fretNumbersColor: fretboardColor,
@@ -327,7 +333,7 @@ export const Fretboard = forwardRef(
         bottomPadding: 0,
         middleFretWidth: 1,
         middleFretColor: fretboardColor, // fixme not used given fretWindow fixes?
-        font: cssVar('--bulma-family-primary'),
+        font: cssVar('family-primary'),
         crop,
         ...(dotSize !== undefined && { dotSize }),
         ...(dotFill !== undefined && { dotFill }),
