@@ -118,7 +118,7 @@ function useThemeKey() {
 }
 
 export const Fretboard = forwardRef(
-  ({ options = {}, fixedDots = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ fixedDots = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
     const themeKey = useThemeKey();
 
     const containerRef = useRef(null);
@@ -287,40 +287,20 @@ export const Fretboard = forwardRef(
 
       containerRef.current.innerHTML = "";
 
-      const {
-        tuning = GUITAR_TUNINGS.default,
-        fretCount: optionsFretCount = 15,
-        crop: optionsCrop = false,
-        showFretNumbers = true,
-        dotSize,
-        dotFill = defaultDotFill,
-        dotStrokeColor = defaultDotStrokeColor,
-        dotStrokeWidth,
-        dotText = dot => dot.text || '',
-        dotTextSize = 12,
-        height,
-        scaleFrets = false,
-        font,
-      } = options;
-
-      const fretCount = windowInfo ? windowInfo.visibleFretCount : optionsFretCount;
-      const crop = windowInfo ? false : optionsCrop;
-
+      const fretCount = windowInfo ? windowInfo.visibleFretCount : 15;
       const svgWidth = fretCount * SVG_PER_FRET;
       const svgViewBoxWidth = svgWidth + SVG_H_PADDING;
-      const maxWidth = svgViewBoxWidth * DESKTOP_SCALE;
-      const minWidth = svgViewBoxWidth * MOBILE_MIN_SCALE;
 
-      containerRef.current.style.setProperty('--fb-max-width', `${maxWidth}px`);
-      containerRef.current.style.setProperty('--fb-min-width', `${minWidth}px`);
+      containerRef.current.style.setProperty('--fb-max-width', `${svgViewBoxWidth * DESKTOP_SCALE}px`);
+      containerRef.current.style.setProperty('--fb-min-width', `${svgViewBoxWidth * MOBILE_MIN_SCALE}px`);
 
       const fretboardColor = hslTint('text');
       const fretboard = new FretboardJS({
         el: containerRef.current,
-        tuning,
+        tuning: GUITAR_TUNINGS.default,
         fretCount,
-        showFretNumbers,
-        scaleFrets,
+        showFretNumbers: true,
+        scaleFrets: false,
         highlightRadius: 5,
         highlightPadding: 9,
         highlightStroke: hslTint('success'),
@@ -334,16 +314,12 @@ export const Fretboard = forwardRef(
         middleFretWidth: 1,
         middleFretColor: fretboardColor,
         font: cssVar('family-primary'),
-        crop,
-        ...(dotSize !== undefined && { dotSize }),
-        ...(dotFill !== undefined && { dotFill }),
-        ...(dotStrokeColor !== undefined && { dotStrokeColor }),
-        ...(dotStrokeWidth !== undefined && { dotStrokeWidth }),
-        ...(dotText !== undefined && { dotText }),
-        ...(dotTextSize !== undefined && { dotTextSize }),
+        crop: false,
+        dotFill: defaultDotFill,
+        dotStrokeColor: defaultDotStrokeColor,
+        dotText: dot => dot.text || '',
+        dotTextSize: 12,
         width: svgWidth,
-        ...(height !== undefined && { height }),
-        ...(font !== undefined && { font }),
       });
 
       fretboard.render();
@@ -380,7 +356,7 @@ export const Fretboard = forwardRef(
       applyWindowFixes();
 
       return () => fretboard.removeEventListeners;
-    }, [options, windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
+    }, [windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
 
     useEffect(() => {
       renderDots();
