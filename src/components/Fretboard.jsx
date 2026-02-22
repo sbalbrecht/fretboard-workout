@@ -227,11 +227,10 @@ export const Fretboard = forwardRef(
       }
       if (equalsNote(hoveredNoteRef.current, pos)) return;
 
-      const isPlaced = ctx.placedNotes.some(p => equalsNote(p, pos));
       const hover = {
         fret: pos.fret,
         string: pos.string,
-        variant: isPlaced ? 'removable' : 'preview',
+        variant: ctx.placedNotes.some(p => equalsNote(p, pos)) ? 'removable' : 'preview',
       };
       hoveredNoteRef.current = hover;
       dotsRef.current = [...ctx.placedNotes, hover];
@@ -250,35 +249,25 @@ export const Fretboard = forwardRef(
       const ctx = interactiveRef.current;
       if (!ctx || ctx.submitted) return;
       if (ctx.canPlace && !ctx.canPlace(pos)) return;
+      const isPreview = ctx.placedNotes.find(p => equalsNote(p, pos))
 
-      const existing = ctx.placedNotes.find(p => equalsNote(p, pos));
-      let updated;
-
-      if (existing) {
-        updated = ctx.multi
+      let updated = isPreview ? (
+        ctx.multi
           ? ctx.placedNotes.filter(p => !equalsNote(p, pos))
-          : [];
-        if (canHover) {
-          const hover = { ...pos, variant: 'preview' };
-          hoveredNoteRef.current = hover;
-          dotsRef.current = [...updated, hover];
-        } else {
-          hoveredNoteRef.current = null;
-          dotsRef.current = [...updated];
-        }
+          : []
+      ) : (
+        ctx.multi
+          ? [...ctx.placedNotes, { ...pos }]
+          : [{ ...pos }]
+      )
+
+      if (canHover) {
+        const hover = { ...pos, variant: isPreview ? 'preview' : 'removable' };
+        hoveredNoteRef.current = hover;
+        dotsRef.current = [...updated, hover];
       } else {
-        const newNote = { ...pos };
-        updated = ctx.multi
-          ? [...ctx.placedNotes, newNote]
-          : [newNote];
-        if (canHover) {
-          const hover = { ...pos, variant: 'removable' };
-          hoveredNoteRef.current = hover;
-          dotsRef.current = [...updated, hover];
-        } else {
-          hoveredNoteRef.current = null;
-          dotsRef.current = [...updated];
-        }
+        hoveredNoteRef.current = null;
+        dotsRef.current = [...updated];
       }
 
       renderRef.current();
@@ -328,10 +317,9 @@ export const Fretboard = forwardRef(
       fretboard.render();
       fretboardRef.current = fretboard;
 
-      const isInteractive = !!interactiveRef.current;
       const isCroppedBoundary = (pos) => fretOffset > 0 && pos.fret === 0;
 
-      if (isInteractive) {
+      if (interactiveRef.current) {
         fretboard.on('click', (pos) => {
           if (isCroppedBoundary(pos)) return;
           handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset });
