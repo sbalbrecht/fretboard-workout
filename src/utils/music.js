@@ -156,6 +156,22 @@ export function findNaturalPositions(note, octave, fromPos, minFret, maxFret, ma
   return reachable.filter(p => Math.abs(p.fret - fromPos.fret) <= minDist + 1);
 }
 
+export const COMPOUND_INTERVALS = [
+  { degree: 9, semitones: 14 },
+  { degree: 10, semitones: 16 },
+  { degree: 11, semitones: 17 },
+  { degree: 12, semitones: 19 },
+  { degree: 13, semitones: 21 },
+  { degree: 14, semitones: 23 },
+  { degree: 15, semitones: 24 },
+];
+
+export const QUALITY_OFFSETS = [
+  { value: 'b', offset: -1 },
+  { value: '', offset: 0 },
+  { value: '#', offset: 1 },
+];
+
 export function applyAccidental(noteName, offset) {
   const { letter, accidentalOffset } = parseNoteLetter(noteName);
   return letter + formatAccidental(accidentalOffset + offset);

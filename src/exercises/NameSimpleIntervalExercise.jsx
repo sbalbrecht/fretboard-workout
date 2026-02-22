@@ -101,10 +101,10 @@ export default function NameSimpleIntervalExercise() {
   return (
     <ExerciseLayout
       title="Name the interval"
-      prompt={<>
+      prompt={<div className="content">
         <p>Name the ascending interval from <strong>{bottomNote}</strong> to <strong>{topNote}</strong>.</p>
         <p>Each interval has multiple possible names; however, only one interval name is correct when the note names are known.</p>
-      </>}
+      </div>}
       feedback={feedbackMessage}
       onNew={() => {
         setSubmitted(false);
