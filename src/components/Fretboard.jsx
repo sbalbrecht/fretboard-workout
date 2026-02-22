@@ -119,7 +119,7 @@ function useThemeKey() {
 }
 
 export const Fretboard = forwardRef(
-  ({ fixedDots = [], highlightAreas, fretWindow, interactive, onClick, onMouseMove, onMouseLeave, className }, ref) => {
+  ({ fixedDots = [], highlightAreas, fretWindow, interactive, className }, ref) => {
     const themeKey = useThemeKey();
 
     const containerRef = useRef(null);
@@ -329,21 +329,19 @@ export const Fretboard = forwardRef(
       fretboardRef.current = fretboard;
 
       const isInteractive = !!interactiveRef.current;
+      const isCroppedBoundary = (pos) => fretOffset > 0 && pos.fret === 0;
+
       if (isInteractive) {
-        fretboard.on('click', (pos) => handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset }));
+        fretboard.on('click', (pos) => {
+          if (isCroppedBoundary(pos)) return;
+          handleInteractiveClick({ ...pos, fret: pos.fret + fretOffset });
+        });
         if (canHover) {
-          fretboard.on('mousemove', (pos) => handleInteractiveMove({ ...pos, fret: pos.fret + fretOffset }));
+          fretboard.on('mousemove', (pos) => {
+            if (isCroppedBoundary(pos)) return handleInteractiveLeave();
+            handleInteractiveMove({ ...pos, fret: pos.fret + fretOffset });
+          });
           fretboard.on('mouseleave', () => handleInteractiveLeave());
-        }
-      } else {
-        if (onClick) {
-          fretboard.on('click', (pos) => onClick({ ...pos, fret: pos.fret + fretOffset }));
-        }
-        if (onMouseMove && canHover) {
-          fretboard.on('mousemove', (pos) => onMouseMove({ ...pos, fret: pos.fret + fretOffset }));
-        }
-        if (onMouseLeave && canHover) {
-          fretboard.on('mouseleave', (pos) => onMouseLeave({ ...pos, fret: pos.fret + fretOffset }));
         }
       }
 
@@ -359,7 +357,7 @@ export const Fretboard = forwardRef(
       applyWindowFixes();
 
       return () => fretboard.removeEventListeners;
-    }, [windowInfo, fretOffset, onClick, onMouseMove, onMouseLeave, renderDots, highlightAreas, applyWindowFixes, themeKey]);
+    }, [windowInfo, fretOffset, renderDots, highlightAreas, applyWindowFixes, themeKey]);
 
     useEffect(() => {
       renderDots();
