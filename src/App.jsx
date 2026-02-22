@@ -10,6 +10,7 @@ import IdentifyWholeHalfStepExercise from './exercises/IdentifyWholeHalfStepExer
 import NameCompoundIntervalExercise from './exercises/NameCompoundIntervalExercise';
 import NameSimpleIntervalExercise from './exercises/NameSimpleIntervalExercise';
 import PlaceAugDimIntervalExercise from './exercises/PlaceAugDimIntervalExercise';
+import PlaceCompoundIntervalExercise from './exercises/PlaceCompoundIntervalExercise';
 import PlaceFretNoteExercise from './exercises/PlaceFretNoteExercise';
 import PlaceMajorIntervalExercise from './exercises/PlaceMajorIntervalExercise';
 import PlaceMajorScaleExercise from './exercises/PlaceMajorScaleExercise';
@@ -26,6 +27,7 @@ const exercises = [
   { id: 'place-interval', number: 17, name: 'Place major and perfect intervals', component: PlaceMajorIntervalExercise },
   { id: 'interval', number: 18, name: 'Place augmented and diminished intervals', component: PlaceAugDimIntervalExercise },
   { id: 'name-interval', number: 19, name: 'Name the interval', component: NameSimpleIntervalExercise },
+  { id: 'place-compound-interval', number: 20, name: 'Place compound intervals', component: PlaceCompoundIntervalExercise },
   { id: 'name-compound-interval', number: 21, name: 'Name the compound interval', component: NameCompoundIntervalExercise },
 ];
 

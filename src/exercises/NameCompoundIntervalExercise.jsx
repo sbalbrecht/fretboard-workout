@@ -6,6 +6,7 @@ import { Fretboard } from '../components/Fretboard';
 import {
   absoluteSemitone,
   applyAccidental,
+  COMPOUND_INTERVALS,
   findNaturalPositions,
   getMajorScaleNoteNames,
   getNoteAtFret,
@@ -13,17 +14,8 @@ import {
   MAX_FRET,
   noteFromAbsolute,
   preferredScaleRoot,
+  QUALITY_OFFSETS,
 } from '../utils/music';
-
-const COMPOUND_INTERVALS = [
-  { degree: 9, semitones: 14 },
-  { degree: 10, semitones: 16 },
-  { degree: 11, semitones: 17 },
-  { degree: 12, semitones: 19 },
-  { degree: 13, semitones: 21 },
-  { degree: 14, semitones: 23 },
-  { degree: 15, semitones: 24 },
-];
 
 const qualityOptions = [
   { value: 'b', label: '\u266D' },
@@ -35,12 +27,6 @@ const degreeOptions = COMPOUND_INTERVALS.map(({ degree }) => ({
   value: String(degree),
   label: String(degree),
 }));
-
-const QUALITY_OFFSETS = [
-  { value: 'b', offset: -1 },
-  { value: '', offset: 0 },
-  { value: '#', offset: 1 },
-];
 
 const QUALITY_LABELS = { 'b': '\u266D', '': '\u266E', '#': '\u266F' };
 
