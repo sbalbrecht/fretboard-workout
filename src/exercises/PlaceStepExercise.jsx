@@ -82,15 +82,14 @@ export default function PlaceStepExercise() {
 
     const placed = placedNotes[0];
     if (placed) {
-      const isPositionCorrect = placed.fret === correctPosition.fret && placed.string === correctPosition.string;
       feedbackDots.push({
         ...placed,
         text: getNoteAtFret(placed.string, placed.fret).note,
-        variant: isPositionCorrect ? 'correct' : 'wrong',
+        variant: equalsNote(placed, correctPosition) ? 'correct' : 'wrong',
       });
     }
 
-    if (!placed || placed.fret !== correctPosition.fret || placed.string !== correctPosition.string) {
+    if (!placed || !equalsNote(placed, correctPosition)) {
       feedbackDots.push({
         string: correctPosition.string,
         fret: correctPosition.fret,
