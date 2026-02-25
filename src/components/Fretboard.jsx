@@ -33,41 +33,31 @@ function hslTint(tint, l = null, a = 1) {
   );
 }
 
-function defaultDotFill({ variant }) {
-  switch (variant) {
-    case 'correct': return hslTint('success');
-    case 'wrong': return hslTint('danger');
-    case 'missed': return hslTint('warning');
-    case 'fixed': return hslTint('text');
-    case 'preview': return hslTint('info', null, 0.35);
-    case 'removable': return hslTint('danger', 'light');
-    default: return hslTint('info');
+const defaultDotColorConfig = (tint, a = 1) => {
+  return {
+    fill: () => hslTint(tint, null, a),
+    stroke: () => hslTint(tint, '35', a),
+    fontColor: () => hslTint(tint, 'invert', a)
   }
-}
+};
 
-function defaultDotStrokeColor({ variant }) {
-  switch (variant) {
-    case 'correct': return hslTint('success', '35');
-    case 'wrong': return hslTint('danger', '35');
-    case 'missed': return hslTint('warning', '35');
-    case 'fixed': return hslTint('text');
-    case 'preview': return hslTint('info', '35', 0.35);
-    case 'removable': return hslTint('danger', '70');
-    default: return hslTint('info', '35');
-  }
-}
-
-function defaultDotFontColor({ variant, isRevealed }) {
-  switch (variant) {
-    case 'correct': return hslTint('success-invert');
-    case 'wrong': return hslTint('danger-invert');
-    case 'missed': return hslTint('warning-invert');
-    case 'fixed': return hslTint(isRevealed ? 'text-invert' : 'text');
-    case 'preview': return hslTint('info', 'invert', 0.35);
-    case 'removable': return hslTint('danger-invert');
-    default: return hslTint('info-invert');
-  }
-}
+const dotVariants = {
+  default: defaultDotColorConfig('info'),
+  preview: defaultDotColorConfig('info', 0.35),
+  correct: defaultDotColorConfig('success'),
+  wrong: defaultDotColorConfig('danger'),
+  missed: defaultDotColorConfig('warning'),
+  fixed: {
+    fill: () => hslTint('text'),
+    stroke: () => hslTint('text'),
+    fontColor: ({ isRevealed }) => hslTint(isRevealed ? 'text-invert' : 'text')
+  },
+  removable: {
+    fill: () => hslTint('danger', 'light'),
+    stroke: () => hslTint('danger', '70'),
+    fontColor: () => hslTint('danger', 'invert')
+  },
+};
 
 const SVG_PER_FRET = 43.75; // 700 / 16
 const SVG_H_PADDING = 40; // fretboard.js adds 20px left + 20px right to the viewBox
@@ -193,7 +183,7 @@ export const Fretboard = forwardRef(
         ? allDots.map(d => ({ ...d, fret: d.fret - fretOffset }))
         : allDots;
       fretboardRef.current.setDots(transformedDots).render();
-      fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => defaultDotFontColor(dot));
+      fretboardRef.current.wrapper.selectAll('.dot-text').attr('fill', (dot) => dotVariants[dot.variant ?? 'default'].fontColor(dot));
       applyInlays();
       applyWindowFixes();
     }, [fixedDots, fretOffset, applyInlays, applyWindowFixes]);
@@ -307,8 +297,8 @@ export const Fretboard = forwardRef(
         middleFretColor: fretboardColor,
         font: cssVar('family-primary'),
         crop: false,
-        dotFill: defaultDotFill,
-        dotStrokeColor: defaultDotStrokeColor,
+        dotFill: (dot) => dotVariants[dot.variant ?? 'default'].fill(dot),
+        dotStrokeColor: (dot) => dotVariants[dot.variant ?? 'default'].stroke(dot),
         dotText: dot => dot.text || '',
         dotTextSize: 12,
         width: svgWidth,
